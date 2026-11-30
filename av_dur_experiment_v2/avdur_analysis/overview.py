@@ -5,6 +5,7 @@ the panels together in matplotlib).
     python -m avdur_analysis.overview              # every sheet -> results/figures/overview/
     python -m avdur_analysis.overview raw models    # only these
 
+With captions, notation and formulas: docs/overview_report/ (latexmk -pdf overview_report.tex there).
 Sheets read whatever is in results/figures/ now, so run the notebooks (or the figure functions) first.
 SHEETS lists the files of each sheet as glob patterns, in order; a pattern with no match is skipped and
 reported.
@@ -30,15 +31,17 @@ SHEETS = {
                         "raw/fig6_sessions_group.png", "raw/fig6_sessions_all.png"]),
     "staircases": ("Staircases", ["raw/fig4_staircases_*_main.png", "raw/fig4_staircases_*_unimodal.png"]),
     "models": ("Models (no order): comparison and predictions",
-               ["models/fig1_optimal_integration_*.png", "models/fig2_aic_heatmap.png",
+               ["models/fig8_weight_summary.png", "models/fig1_optimal_integration_*.png", "models/fig2_aic_heatmap.png",
                 "models/fig3_delta_aic_bars.png", "models/fig4_group_delta_aic.png",
                 "models/fig5_pse_models_group.png", "models/fig5_pse_models_all.png",
                 "models/fig6_sigma_models_group.png", "models/fig6_sigma_models_all.png",
                 "models/fig7_posterior_common_group.png", "models/fig7_posterior_common_all.png"]),
     "order_models": ("Order-aware models (memory contraction)",
-                     ["order_models/fig_fit_summary.png", "order_models/fig_aic_heatmap.png",
-                      "order_models/fig_predictions_shift_ms_group.png",
-                      "order_models/fig_predictions_shift_ms_all.png", "order_models/fig_predictions_sigma_all.png"]),
+                     ["order_models/fig_fit_summary.png", "order_models/fig_aic_heatmap_variants.png",
+                      "order_models/fig_unimodal_order_effects.png",
+                      "order_models/fig_predictions_shift_ms_group.png", "order_models/fig_predictions_shift_ms_group_cue.png",
+                      "order_models/fig_predictions_shift_ms_all.png", "order_models/fig_predictions_shift_ms_all_cue.png",
+                      "order_models/fig_predictions_sigma_all.png", "order_models/fig_predictions_sigma_all_cue.png"]),
     "recovery": ("Model and parameter recovery",
                  ["recovery/fig_model_recovery_aic.png", "recovery/fig_model_recovery_bic.png",
                   "recovery/fig_parameter_recovery.png"]),

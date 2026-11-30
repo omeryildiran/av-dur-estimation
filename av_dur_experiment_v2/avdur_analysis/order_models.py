@@ -10,7 +10,7 @@ estimate of the FIRST interval is pulled toward a remembered reference duration 
     e1' = g * e1 + (1 - g) * ref         (g = weight of the first interval's own estimate, ref in log s)
 and the second interval's estimate is used as it is. Each model's own estimate e (fusion, switching,
 causal inference, or the single cue in the unimodal blocks) is unchanged. So:
-    test first:  the test is contracted, curve flatter by 1/g, PSE shifted by (1 - g)(ref - log 0.5) / g
+    test first:  the test is contracted, curve flatter by 1/g, PSE shifted by (1 - g)(log 0.5 - ref) / g
     test second: the standard is contracted, slope unchanged, a conflict moves the PSE g times as far
 g = 1 gives back the models of models.py exactly (checked in check()). g and ref are shared by every block
 (unimodal auditory, unimodal visual, main) of a participant: 2 parameters more than models.py.
@@ -21,6 +21,9 @@ models.CausalNoiseLevel.cdf), then P(test longer) = integral of (1 - F_test(phi(
 phi(y) = (y - c) / g for test first and g y + c for test second (c = (1 - g) ref). No Monte Carlo.
 Cells are (block, noise, conflict, test level, order). Fits: results/model_fits_order/<state>/, apart from
 the main fits.
+Variant (23 Nov 2026): order_models_cue.py contracts each cue's measurement toward its own reference instead
+of the interval estimate (the order effect differs by modality in the unimodal blocks). The prediction
+figures take variant="cue".
 """
 
 from __future__ import annotations
@@ -277,13 +280,25 @@ if __name__ == "__main__":
 
 # ── predictions and figure ───────────────────────────────────────────────────
 
-def predicted_pf(pid, model):
+def _variant(variant):
+    """The module of an order-model variant: "interval" (this one) or "cue" (order_models_cue.py)."""
+    if variant == "cue":
+        from . import order_models_cue
+        return order_models_cue
+    if variant != "interval":
+        raise ValueError(variant)
+    import sys
+    return sys.modules[__name__]
+
+
+def predicted_pf(pid, model, variant="interval"):
     """Psychometric fit (per condition and order) to the order model's expected answers in the main
     experiment, the same way the data are fitted (psychometric.py, lapse per noise level)."""
     from . import psychometric as P
-    rec = fit(pid, model, verbose=False)
-    des = design(pid)
-    p = cell_probabilities(model, rec["params"], des)["main"]
+    V = _variant(variant)
+    rec = V.fit(pid, model, verbose=False)
+    des = V.design(pid)
+    p = V.cell_probabilities(model, rec["params"], des)["main"]
     mm = des.main
     noise = np.where(np.isclose(mm.noise, D.NOISE_LOW), "low", "high")
     cond = [f"AV_{n}_{int(round(1000 * c)):+d}|{P.ORDER_NAMES[int(o)]}" for n, c, o in zip(noise, mm.conflict, mm.order)]
@@ -311,12 +326,13 @@ def _save(fig, name, save):
     return fig
 
 
-def fitted_pids(model="switching"):
-    return [p for p in D.participants() if fit_path(p, model, "complete").exists() or fit_path(p, model, "partial").exists()]
+def fitted_pids(model="switching", variant="interval"):
+    V = _variant(variant)
+    return [p for p in D.participants() if V.fit_path(p, model, "complete").exists() or V.fit_path(p, model, "partial").exists()]
 
 
-def predictions(pids, models=M.MODELS):
-    return pd.concat([predicted_pf(p, m) for p in pids for m in models], ignore_index=True)
+def predictions(pids, models=M.MODELS, variant="interval"):
+    return pd.concat([predicted_pf(p, m, variant) for p in pids for m in models], ignore_index=True)
 
 
 def _ylim(ax, values, log=False):
@@ -334,7 +350,7 @@ def _ylim(ax, values, log=False):
 
 
 def fig_predictions(who="all", col="shift_ms", models=M.MODELS, errorbar="auto", save=True, width=15.0,
-                    grid=False):
+                    grid=False, variant="interval"):
     """Data and order-model predictions, one column per noise level x order (test first | test second), so
     the flatter test-first curves and the smaller test-second conflict effect are visible directly.
     Points: the data fitted per condition and order (participant: bootstrap 95% CI; group: mean +/- SEM over
@@ -342,15 +358,16 @@ def fig_predictions(who="all", col="shift_ms", models=M.MODELS, errorbar="auto",
     styles). col: "shift_ms" (PSE shift) or "sigma" (psychometric sigma, log axis). The y range of a row
     follows the estimates; a PSE outside the tested durations (50-2000 ms) is not drawn (the title says how
     many), and intervals may run off the panel. width: figure width in inches (narrower = larger text).
-    grid: for one participant or the group, 2 x 2 panels (rows: noise level, columns: order)."""
+    grid: for one participant or the group, 2 x 2 panels (rows: noise level, columns: order).
+    variant: "interval" (contraction of the interval estimate) or "cue" (of each cue, order_models_cue.py)."""
     import matplotlib.pyplot as plt
     from matplotlib.lines import Line2D
     from . import psychometric as P
     from . import style as St
-    pids = fitted_pids(models[0])
+    pids = fitted_pids(models[0], variant)
     meas = P.collect("main_order", pids)
     meas = meas.assign(ok=meas.pse_ms.between(*TESTED_MS) & meas.at_bound.fillna("").astype(str).eq(""))
-    pred = predictions(pids, models)
+    pred = predictions(pids, models, variant)
     group = who == "group"
     rows = ["group"] if group else (pids if who == "all" else [who])
     mode = ("sem" if group else "ci") if errorbar == "auto" else errorbar
@@ -409,13 +426,15 @@ def fig_predictions(who="all", col="shift_ms", models=M.MODELS, errorbar="auto",
     handles = [Line2D([], [], color="0.3", marker="o", ls="", label="Data, test first"),
                Line2D([], [], color="0.3", marker="o", mfc="white", ls="", label="Data, test second")]
     handles += [Line2D([], [], color=St.MODEL_STYLE[m]["color"], ls=St.MODEL_STYLE[m]["ls"], lw=1.8,
-                       label=St.MODEL_STYLE[m]["label"] + " + contraction") for m in models]
+                       label=St.MODEL_STYLE[m]["label"] + (" + cue contraction" if variant == "cue" else " + contraction"))
+                for m in models]
     fig.legend(handles=handles, loc="lower center", ncol=5 if width >= 14 and not grid else 3,
                bbox_to_anchor=(0.5, -0.06 if grid else -0.02 - (0.03 if width >= 14 else 0.09) / len(rows)))
     bars = "bootstrap 95% CI" if mode == "ci" else "SEM over participants" if mode == "sem" else str(mode)
-    fig.suptitle(f"Order models: data (error bars: {bars}) and predictions", y=1.0)
+    title = "Order models, contraction of each cue" if variant == "cue" else "Order models"
+    fig.suptitle(f"{title}: data (error bars: {bars}) and predictions", y=1.0)
     fig.tight_layout()
-    return _save(fig, f"fig_predictions_{col}_{who}", save)
+    return _save(fig, f"fig_predictions_{col}_{who}" + ("_cue" if variant == "cue" else ""), save)
 
 
 def fig_fit_summary(save=True, layout="row"):

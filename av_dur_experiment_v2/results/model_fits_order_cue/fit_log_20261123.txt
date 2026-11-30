@@ -1,0 +1,85 @@
+[cue fit] KJ fusion: start 1/6 -log L 1049.22
+[cue fit] MZ fusion: start 1/6 -log L 1162.35
+[cue fit] MZ switching: start 1/6 -log L 1159.70
+[cue fit] KJ fusion: start 2/6 -log L 1049.22
+[cue fit] MZ fusion: start 2/6 -log L 1162.35
+[cue fit] KJ fusion: start 3/6 -log L 1049.22
+[cue fit] MZ fusion: start 3/6 -log L 1162.35
+[cue fit] KJ fusion: start 4/6 -log L 1117.55
+[cue fit] MZ switching: start 2/6 -log L 1159.72
+[cue fit] MZ fusion: start 4/6 -log L 1162.35
+[cue fit] KJ fusion: start 5/6 -log L 1049.22
+[cue fit] MZ fusion: start 5/6 -log L 1162.35
+[cue fit] MZ switching: start 3/6 -log L 1159.70
+[cue fit] MZ fusion: start 6/6 -log L 1162.35
+[cue fit] KJ fusion: start 6/6 -log L 1049.22
+[cue fit] BQ fusion: start 1/6 -log L 1244.12
+[cue fit] BQ causal: start 1/6 -log L 1232.25
+[cue fit] KJ switching: start 1/6 -log L 1033.54
+[cue fit] BQ fusion: start 2/6 -log L 1244.12
+[cue fit] MZ switching: start 4/6 -log L 1159.70
+[cue fit] KJ switching: start 2/6 -log L 1033.54
+[cue fit] BQ fusion: start 3/6 -log L 1244.12
+[cue fit] MZ switching: start 5/6 -log L 1159.71
+[cue fit] KJ switching: start 3/6 -log L 1033.54
+[cue fit] BQ fusion: start 4/6 -log L 1244.12
+[cue fit] MZ switching: start 6/6 -log L 1159.70
+[cue fit] BQ fusion: start 5/6 -log L 1244.12
+[cue fit] KJ switching: start 4/6 -log L 1033.54
+[cue fit] BQ switching: start 1/6 -log L 1234.68
+[cue fit] BQ fusion: start 6/6 -log L 1244.12
+[cue fit] EK causal: start 1/6 -log L 950.49
+[cue fit] EK fusion: start 1/6 -log L 959.14
+[cue fit] BQ switching: start 2/6 -log L 1234.68
+[cue fit] KJ switching: start 5/6 -log L 1033.54
+[cue fit] EK fusion: start 2/6 -log L 959.26
+[cue fit] BQ switching: start 3/6 -log L 1234.68
+[cue fit] EK fusion: start 3/6 -log L 959.14
+[cue fit] KJ switching: start 6/6 -log L 1033.54
+[cue fit] BQ causal: start 2/6 -log L 1232.25
+[cue fit] EK switching: start 1/6 -log L 935.89
+[cue fit] EK fusion: start 4/6 -log L 959.14
+[cue fit] BQ switching: start 4/6 -log L 1259.62
+[cue fit] BQ switching: start 5/6 -log L 1234.68
+[cue fit] EK fusion: start 5/6 -log L 959.14
+[cue fit] EK switching: start 2/6 -log L 935.89
+[cue fit] BQ switching: start 6/6 -log L 1234.68
+[cue fit] EK fusion: start 6/6 -log L 959.14
+[cue fit] EK switching: start 3/6 -log L 935.89
+[cue fit] EK switching: start 4/6 -log L 935.89
+[cue fit] EK switching: start 5/6 -log L 935.89
+[cue fit] EK switching: start 6/6 -log L 935.89
+[cue fit] EK causal: start 2/6 -log L 950.53
+[cue fit] BQ causal: start 3/6 -log L 1232.25
+[cue fit] EK causal: start 3/6 -log L 952.40
+[cue fit] MZ causal: start 1/6 -log L 1151.90
+[cue fit] BQ causal: start 4/6 -log L 1232.25
+[cue fit] KJ causal: start 1/6 -log L 1046.59
+[cue fit] EK causal: start 4/6 -log L 952.40
+[cue fit] KJ causal: start 2/6 -log L 1057.21
+[cue fit] BQ causal: start 5/6 -log L 1232.25
+[cue fit] BQ causal: start 6/6 -log L 1232.25
+[cue fit] KJ causal: start 3/6 -log L 1061.12
+[cue fit] MZ causal: start 2/6 -log L 1151.99
+[cue fit] EK causal: start 5/6 -log L 950.45
+[cue fit] EK causal: start 6/6 -log L 952.16
+[cue fit] MZ causal: start 3/6 -log L 1151.96
+[cue fit] KJ causal: start 4/6 -log L 1095.79
+[cue fit] KJ causal: start 5/6 -log L 1048.03
+[cue fit] KJ causal: start 6/6 -log L 1057.21
+[cue fit] MZ causal: start 4/6 -log L 1151.97
+[cue fit] MZ causal: start 5/6 -log L 1151.91
+[cue fit] MZ causal: start 6/6 -log L 1151.93
+participant   status     model       nll       aic  aic_no_order  aic_interval  d_aic_vs_interval  n_near_best  seconds  ref_a_ms  ref_v_ms  lapse  sigma_a_low  sigma_a_high  sigma_v    p_c    g_a   ref_a    g_v   ref_v  p_switch_low  p_switch_high
+         MZ complete    causal 1151.9008 2321.8017     2480.4013     2337.4485           -15.6468            6   3583.0  704.7936  663.2244 0.0327       0.1872        0.3470   0.4114 0.9999 0.8471 -0.3499 0.3665 -0.4106           NaN            NaN
+         KJ complete    causal 1046.5924 2111.1848     2405.2588     2118.0706            -6.8858            1   2586.7  440.1661  339.7347 0.0110       0.1673        0.2451   0.4801 0.9999 0.3790 -0.8206 0.4761 -1.0796           NaN            NaN
+         BQ complete    causal 1232.2537 2482.5075     2793.6263     2534.0737           -51.5662            6   1447.1  459.7875  175.4986 0.0804       0.2567        0.6411   0.5218 0.9695 0.4342 -0.7770 0.5507 -1.7401           NaN            NaN
+         EK complete    causal  950.4521 1918.9042     2482.4629     1924.3525            -5.4483            3   1866.1  720.9977  693.4261 0.0413       0.1320        0.1747   0.4430 0.9999 0.5391 -0.3271 0.9316 -0.3661           NaN            NaN
+         MZ complete    fusion 1162.3507 2340.7014     2490.5873     2352.3597           -11.6583            6    161.3  611.0044  760.6152 0.0425       0.1751        0.3472   0.5103    NaN 0.7688 -0.4927 0.4653 -0.2736           NaN            NaN
+         MZ complete switching 1159.6994 2339.3988     2488.7498     2359.4942           -20.0953            6    303.1 2000.0000  620.9948 0.0232       0.1485        0.2838   0.2660    NaN 0.9704  0.6931 0.2770 -0.4764        0.2065         0.4632
+         KJ complete    fusion 1049.2197 2114.4395     2404.9669     2121.0214            -6.5819            5    164.1  443.2168  239.2964 0.0081       0.1653        0.2394   0.5756    NaN 0.3393 -0.8137 0.6434 -1.4301           NaN            NaN
+         KJ complete switching 1033.5373 2087.0746     2400.5484     2097.3294           -10.2548            6    256.3  372.3291  459.2680 0.0088       0.1589        0.1959   0.1647    NaN 0.5867 -0.9880 0.2151 -0.7781        0.1927         0.3817
+         BQ complete    fusion 1244.1185 2504.2371     2807.7508     2560.6435           -56.4065            6    170.3  447.7624   50.0000 0.0839       0.2327        0.5771   0.7284    NaN 0.3874 -0.8035 0.6954 -2.9957           NaN            NaN
+         BQ complete switching 1234.6818 2489.3637     2792.1828     2505.1189           -15.7552            5    226.7  424.2908  260.0824 0.0836       0.2341        0.3263   0.3046    NaN 0.4160 -0.8573 0.4912 -1.3468        0.1054         0.5738
+         EK complete    fusion  959.1374 1934.2748     2494.7337     1937.0955            -2.8208            6    201.9  740.8766  828.0704 0.0412       0.1318        0.1837   0.6595    NaN 0.5791 -0.2999 0.9261 -0.1887           NaN            NaN
+         EK complete switching  935.8889 1891.7779     2459.2966     1901.0579            -9.2800            6    308.5  725.4058  633.9778 0.0194       0.1410        0.1415   0.2115    NaN 0.5537 -0.3210 0.8403 -0.4557        0.0260         0.1704

@@ -7,6 +7,7 @@
     fig5_pse_models(who)         measured and model-predicted PSE shift against conflict (low | high noise)
     fig6_sigma_models(who)       the same for sigma
     fig7_posterior_common(who)   causal inference: posterior probability of a common cause against conflict
+    fig8_weight_summary()        model-free: visual weight vs optimal, small vs large conflicts, bimodal precision
 
 Model predictions of PSE and sigma: the model's P(test longer) at the participant's tested cells (same
 trial counts, lapse included) is fitted with the same psychometric function as the data (fractional
@@ -144,6 +145,106 @@ def fig1_optimal_integration(observed="matched", save=True):
                  fontsize=13)
     fig.tight_layout()
     return _save(fig, f"fig1_optimal_integration_{observed}", save)
+
+
+SMALL_MS, LARGE_MS = 167, 250        # small conflicts |c| <= SMALL_MS, large |c| >= LARGE_MS
+
+
+def weight_table():
+    """Model-free summary per participant and noise level, from the bootstrap of the psychometric fits
+    (median and 95% interval):
+      w_*        visual weight: slope of mu against log(S_V / S_A) over the conflicts (all, small, large). If
+                 the standard is perceived as w_A log S_A + w_V log S_V, its PSE is exactly that, so the slope
+                 is w_V (0: audition only, 1: full visual capture).
+      w_opt      reliability-optimal weight sigma_A^2 / (sigma_A^2 + sigma_V^2) from the unimodal sigmas
+      ratio_obs  mean bimodal psychometric sigma over the conflicts / the better unimodal sigma (> 1: less
+                 precise with both cues than with the better one alone)
+      ratio_opt  optimal sigma_A sigma_V / sqrt(sigma_A^2 + sigma_V^2) / the better unimodal sigma
+    Unimodal and main bootstrap draws are independent and paired by index."""
+    rows = []
+    for pid in D.participants():
+        bu, bm = P.load_boot(pid, "unimodal"), P.load_boot(pid, "main")
+        if bu is None or bm is None or "V" not in list(bu["conditions"]):
+            continue
+        uc, mc = list(bu["conditions"]), list(bm["conditions"])
+        n = min(len(bu["sigma"]), len(bm["sigma"]))
+        sv = bu["sigma"][:n, uc.index("V")]
+        for noise, tag in ((D.NOISE_LOW, "low"), (D.NOISE_HIGH, "high")):
+            sa = bu["sigma"][:n, uc.index(f"A_{tag}")]
+            cols = [(i, int(c.rsplit("_", 1)[1])) for i, c in enumerate(mc) if c.startswith(f"AV_{tag}_")]
+            idx, cms = [i for i, _ in cols], np.array([c for _, c in cols])
+            x = np.log((1000 * D.STANDARD_S + cms) / (1000 * D.STANDARD_S))
+            mu, sg = bm["mu"][:n][:, idx], bm["sigma"][:n][:, idx]
+
+            def slope(mask):
+                X = np.c_[np.ones(mask.sum()), x[mask]]
+                return np.linalg.lstsq(X, mu[:, mask].T, rcond=None)[0][1]
+
+            best = np.minimum(sa, sv)
+            draws = dict(w_all=slope(np.ones_like(x, bool)), w_small=slope(np.abs(cms) <= SMALL_MS),
+                         w_large=slope(np.abs(cms) >= LARGE_MS), w_opt=sa ** 2 / (sa ** 2 + sv ** 2),
+                         ratio_obs=sg.mean(1) / best, ratio_opt=sa * sv / np.hypot(sa, sv) / best)
+            row = dict(participant=pid, noise=noise)
+            for k, v in draws.items():
+                row.update({k: np.median(v), f"{k}_lo": np.percentile(v, 2.5), f"{k}_hi": np.percentile(v, 97.5)})
+            rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def fig8_weight_summary(save=True):
+    """Three model-free summaries that pool the conflicts, so they are far less noisy than single conditions
+    (weight_table). A: visual weight at low and high noise (filled) and the reliability-optimal weight (open
+    diamonds). B: high noise, visual weight from small conflicts (filled) and large ones (open); smaller for
+    large conflicts = the visual influence levels off (a causal-inference signature). C: bimodal sigma
+    relative to the better single cue (filled; > 1 less precise) and the optimal prediction (open diamonds).
+    Error bars: bootstrap 95% intervals."""
+    t = weight_table()
+    pids = list(dict.fromkeys(t.participant))
+    xs = np.arange(len(pids))
+    fig, axes = plt.subplots(1, 3, figsize=(16, 4.8))
+
+    def bars(ax, x, r, key, **kw):
+        ax.errorbar(x, r[key], yerr=[[r[key] - r[f"{key}_lo"]], [r[f"{key}_hi"] - r[key]]], capsize=3, lw=1.3, **kw)
+
+    for noise, dx in ((D.NOISE_LOW, -0.18), (D.NOISE_HIGH, 0.12)):
+        color = St.NOISE_COLORS[noise]
+        for i, pid in enumerate(pids):
+            r = t[(t.participant == pid) & np.isclose(t.noise, noise)].iloc[0]
+            lab = i == 0
+            bars(axes[0], i + dx, r, "w_all", fmt="o", color=color, ms=8, label=St.NOISE_LABELS[noise] if lab else None)
+            bars(axes[0], i + dx + 0.1, r, "w_opt", fmt="D", color=color, mfc="white", ms=7,
+                 label="optimal" if lab and noise == D.NOISE_HIGH else None)
+            bars(axes[2], i + dx, r, "ratio_obs", fmt="o", color=color, ms=8, label=St.NOISE_LABELS[noise] if lab else None)
+            bars(axes[2], i + dx + 0.1, r, "ratio_opt", fmt="D", color=color, mfc="white", ms=7,
+                 label="optimal" if lab and noise == D.NOISE_HIGH else None)
+            if noise == D.NOISE_HIGH:
+                bars(axes[1], i - 0.08, r, "w_small", fmt="o", color=color, ms=8,
+                     label=f"small conflicts (|c| ≤ {SMALL_MS} ms)" if lab else None)
+                bars(axes[1], i + 0.08, r, "w_large", fmt="o", color=color, mfc="white", ms=8,
+                     label=f"large conflicts (|c| ≥ {LARGE_MS} ms)" if lab else None)
+    for ax in axes[:2]:
+        ax.axhline(0, **St.GUIDE)
+        ax.set_ylim(-0.15, 1.2)
+        ax.set_yticks(np.arange(0, 1.01, 0.2))
+        ax.set_ylabel("Visual weight $w_V$")
+    axes[0].set_title("Visual weight vs reliability-optimal")
+    axes[1].set_title("High noise: small vs large conflicts")
+    axes[2].axhline(1, **St.GUIDE)
+    axes[2].set_yscale("log")
+    axes[2].set_ylim(0.3, 4.5)
+    axes[2].set_yticks([0.5, 1, 2, 3])
+    axes[2].set_yticklabels(["0.5", "1", "2", "3"])
+    axes[2].minorticks_off()
+    axes[2].set_ylabel("Bimodal σ / better single-cue σ")
+    axes[2].set_title("Precision with both cues")
+    for ax in axes:
+        ax.set_xticks(xs)
+        ax.set_xticklabels(pids)
+        ax.legend(fontsize=9, loc="lower center" if ax is axes[2] else "upper center", ncol=3 if ax is axes[0] else 2,
+                  columnspacing=1.0, handletextpad=0.4)
+    St.panel_labels(axes)
+    fig.tight_layout()
+    return _save(fig, "fig8_weight_summary", save)
 
 
 # ── figures 2-4: model comparison ────────────────────────────────────────────
