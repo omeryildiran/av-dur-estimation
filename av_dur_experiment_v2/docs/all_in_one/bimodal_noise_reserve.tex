@@ -1,0 +1,213 @@
+% RESERVE, not part of the overview (18 Dec 2026). The main fits use ONE set of sensory noises shared by single-cue
+% and bimodal trials (joint fit, no factor); decided 18 Dec to present only that and to keep these checks for a
+% reviewer who asks: bimodal noise inflated by one factor k or one per sense (versions infl1, infl2), and the
+% two-step fits with the sigmas fixed at the single-cue blocks (twostep, twostep_infl1, twostep_infl2), all in
+% avdur_analysis/order_models_cue.py (fit_version, bimodal_noise_table, fig_bimodal_noise), fits saved under
+% results/model_fits_order_cue_<version>/. Sheet image: python -m avdur_analysis.overview sheet6_bimodal_noise.
+% This was sheet 6 of all_in_one_overview.tex; text and numbers as checked on 18 Dec. Build: latexmk -pdf.
+% All-in-one overview of the v2 audiovisual-duration analysis (17 Dec 2026), in the style of the
+% ensemble-conflicting-priors sheets: each page is one sheet of saved figures with numbered panels and
+% two columns of captions under it. Build the sheets first (python -m avdur_analysis.overview, from
+% av_dur_experiment_v2), then here: latexmk -pdf all_in_one_overview.tex
+% Every page is as tall as its content, so the pages are shipped out by hand with their own page size.
+% Numbers: order_models_cue.table() and bimodal_noise_table(), psychometric.collect(), model_figures.weight_table(),
+% results/recovery/ (same sources as docs/overview_report).
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\graphicspath{{../../results/figures/overview/}{../../results/figures/}}
+
+\newlength\pagemargin \setlength\pagemargin{9mm}
+\newlength\contentwidth \setlength\contentwidth{190mm}
+\newsavebox\pagebox
+% One page, exactly as tall as what it contains.
+\newenvironment{overviewpage}
+  {\begin{lrbox}{\pagebox}\begin{minipage}[t]{\contentwidth}%
+   \setlength{\parindent}{0pt}\setlength{\parskip}{0.35em}}
+  {\end{minipage}\end{lrbox}%
+   \pdfpagewidth=\dimexpr\contentwidth+2\pagemargin\relax
+   \pdfpageheight=\dimexpr\ht\pagebox+\dp\pagebox+2\pagemargin\relax
+   \hoffset=\dimexpr\pagemargin-1in\relax
+   \voffset=\dimexpr\pagemargin-1in\relax
+   \shipout\box\pagebox}
+% Captions in two columns under a sheet.
+\newcommand\twocol[2]{%
+  \begin{minipage}[t]{0.487\linewidth}\small\setlength{\parskip}{0.45em}#1\end{minipage}\hfill
+  \begin{minipage}[t]{0.487\linewidth}\small\setlength{\parskip}{0.45em}#2\end{minipage}}
+\newcommand\panel[2]{\par\textbf{#1}\enspace\textbf{#2.}\ }
+\newcommand\sheettitle[1]{{\Large\bfseries #1\par}\vspace{0.3em}}
+\definecolor{boxgrey}{gray}{0.94}
+\newcommand\greybox[1]{\colorbox{boxgrey}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep}#1\end{minipage}}}
+\newcommand\B[1]{\textsf{#1}}
+\newcommand{\tf}{\mathrm{TF}}
+\newcommand{\ts}{\mathrm{TS}}
+
+\begin{document}
+
+% ======================================================================
+\begin{overviewpage}
+\sheettitle{Reserve: Bimodal sensory noise: shared, one factor, or one factor per sense; joint and two-step fits}
+\includegraphics[width=\linewidth]{sheet6_bimodal_noise.jpg}
+
+\greybox{\small\textbf{The question.} The main fits use the single-cue $\sigma$s in bimodal trials too. If attending to
+two senses at once adds noise (divided attention), the bimodal $\sigma$s are larger, and the shared fit is
+mis-specified. Two extensions, each fitted to all trials of every participant and model, change only the bimodal
+trials, with $\sigma_A\to k_A\sigma_A$ and $\sigma_V\to k_V\sigma_V$ (single-cue trials unchanged; bounds 0.3--5):
+\textbf{one factor} $k_A=k_V=k$ ($+1$ parameter) and \textbf{one per sense} $k_A,k_V$ ($+2$). With one factor the
+fusion weights stay those of the single cues, since $w_V=k^2\sigma_A^2/(k^2\sigma_A^2+k^2\sigma_V^2)$; with one per
+sense, $w_V=k_A^2\sigma_A^2/(k_A^2\sigma_A^2+k_V^2\sigma_V^2)$ can take almost any value (factors bounded 0.3--5),
+so fusion becomes fusion with a free weight.\par\vspace{0.3em}
+\textbf{Two ways to fit.} \emph{Joint} (panels A--E, first table): every parameter, the single-cue $\sigma$s included,
+is fitted to all trials, so the bimodal trials can pull the single-cue $\sigma$s. \emph{Two-step} (F--I, second table;
+18 Dec): the three $\sigma$s are taken from the single-cue blocks alone and held fixed, and the rest (lapse, order
+parameters, $p_c$ or switching probabilities, factors) is fitted to all trials, with no factor, one factor or one per
+sense. Only the $\sigma$s are held: the lapse and the order parameters are refitted, and $g$ also scales the first
+interval's noise, so the single-cue blocks fit 53--138 log-likelihood units (summed) worse than in their own fit, about
+as much as in the joint fits (51--146). The two-step AIC leaves out the three fixed $\sigma$s, so models are compared
+within a version, and versions by $-\ln L$.}
+
+\vspace{0.4em}
+\twocol{%
+\textbf{What the literature shows.} \emph{Badde, Navarro \& Landy (2020, Cognition 197:104170)}, visual--tactile
+location, $n=12$: causal inference with a free $\sigma$ per sense and context. Distributing attention over both senses
+(one group) instead of attending one (another group) raised the noise of the stimuli in a pair, significantly for
+touch ($p=.037$), not for vision ($p=.11$), and the common-cause prior. This is attention between groups, not
+bimodal against unimodal trials. \emph{Hong, Badde \& Landy (2021, PLoS CB 17:e1008877; 2022, Sci Rep 12:15532)} then
+gave bimodal trials a separate $\sigma$ per sense by assumption (2021: ``not directly constrained by the data'',
+capped at 5$\times$ the unimodal value). The direct test is \emph{Liu, Holland, Ma \& Acerbi (2026, PLoS CB 22:e1014251)},
+audiovisual location, $n=15$: one factor per sense, as here; both above 1, attributed to attention diverted across
+the senses. \emph{Odegaard, Wozny \& Shams (2016, Neurosci Lett 614:24)}: divided attention raised both $\sigma$s by
+similar ratios ($\times$1.16--1.19) in a temporal (flash/beep counting) task, only the visual one in a spatial task.
+Against: \emph{Acerbi et al.\ (2018, PLoS CB 14:e1006110)} kept $\sigma$ shared after a formal check. No study we
+found compares none, one shared factor and one per sense, and none on duration.
+
+\panel{1A}{Gain from inflation} AIC with inflated bimodal $\sigma$ minus AIC with shared $\sigma$ (negative =
+inflation fits better after its parameter cost); filled one factor, open one per sense. One factor helps fusion and
+causal inference where $k$ is clearly above 1 (LN, KJ, EK, DT: $-6$ to $-25$ each; summed over all nine $-51$ fusion, $-47$ causal
+inference) and switching only for HH (summed $-25$; the other eight net 0). One per sense helps fusion most (summed $-136$; $-11$ to $-30$ in
+seven participants), causal inference less ($-90$) and switching hardly ($-11$: HH $-24$, the other eight $+13$). Panels A--E are joint fits.
+
+\panel{1B, C}{Factors} One factor: $k=1.5$--1.9 for fusion and causal inference in LN, KJ, EK, DT, 0.9--1.3 in the
+others; switching needs none (0.7--1.3), except HH 0.48 ($\Delta$AIC $-25.5$) and, weakly, BQ 0.70 ($-3.3$), i.e.\
+\emph{less} noise with both cues, which is implausible. One per sense: fusion takes $k_V=2.8$--5 in seven participants (at the bound for RC; MZ 1.9, BQ 1.0)
+with $k_A$ 0.7--1.6; switching keeps $k_V$ below 1 and $k_A$ at 0.67--1.4 (HH 0.44).
+
+\panel{1D}{Why one factor per sense helps fusion} Fitted single-cue $\sigma_V$ (the one the visual block uses),
+over $\sigma_V$ from the visual block alone. With shared $\sigma$ (filled), fusion and causal inference put $\sigma_V$ at 1.7--5.6 times the visual block's
+value (0.41--0.76 against 0.11--0.25; NC's causal inference, with $p_c=0.42$, is the exception): the bimodal data need a low visual weight (sheet~1, panel~4), and with optimal
+weights the only way to get it is a noisy vision, so the visual block is fitted badly. With one factor per sense
+(open) $\sigma_V$ returns to within about 1.4 times the visual block's value (not for BQ) and $k_V$ supplies
+the low weight. The bimodal visual weight of fusion is nearly the same in both fits
+(within 0.03; RC and NC 0.08--0.09 lower at high noise); what changes is that fusion is no longer forced to use the single-cue reliabilities. Switching
+does not need this: it never weights the cues, and keeps $\sigma_V$ close to the visual block's value (except BQ and RC, 1.3--1.9).
+
+\panel{1E}{Model comparison} Summed $\Delta$AIC against fusion of the same version, 95\% intervals from resampling
+participants (all nine have all fits; endpoints accurate to about $\pm2$). Shared $\sigma$: causal inference $-118$ [$-164$, $-68$], switching $-197$ [$-311$, $-79$]. One factor: $-115$ [$-161$, $-67$] and $-172$ [$-248$, $-100$]; fusion is still never best and the best model stays, except KJ (causal inference and switching tie) and HH (now switching, through its implausible $k=0.48$). One per sense: $-71$ [$-124$, $-23$] and $-72$ [$-144$, $-3$], a tie; fusion becomes best for HH and DT. Switching against causal inference (paired): $-80$ [$-186$, $+33$], $-58$ [$-114$, $+5$] and $-1$ [$-54$, $+53$], so in the joint fits switching's lead over causal inference is not reliable. Taking each participant's best model within the per-sense fits lowers the summed AIC by only 3 against the shared fits (one factor: no gain); picking the best version per participant gains 18, 12 of it HH.
+}{%
+\panel{1F}{Two-step model comparison} As panel E, for the two-step fits (symlog axis: the first two pairs of
+intervals span 660--1060 AIC though they look short). No factor: causal inference $-1478$ [$-1991$, $-935$], switching
+$-2100$ [$-2532$, $-1623$]; one factor: $-1277$ [$-1600$, $-939$] and $-1512$ [$-1873$, $-1126$]; switching is best for
+all nine in both. With the precise single-cue $\sigma_V$, fusion predicts a strong pull to vision that the bimodal trials
+do not show, and one factor cannot change the weights. Fusion's lapse goes to the 0.2 bound in six of nine and to
+0.196--0.197 in two more (one factor: three at the bound), and without a factor causal inference's is also 0.185--0.198
+in LN, BQ and DT, so the no-factor gaps say mainly that the optimal-weight models fail with these $\sigma$s. One per
+sense: $-89$ [$-151$, $-34$] and $-209$ [$-304$, $-123$]. Switching against causal inference (paired): $-622$ [$-943$,
+$-353$], $-235$ [$-335$, $-142$] and $-121$ [$-216$, $-45$] (per sense also without HH, $-73$, or without RC and NC,
+$-108$). Best per sense: switching for seven, causal inference for BQ (by 1.5), fusion for DT (by 1.2; switching's $k_V$
+at the bound 5). KJ's per-sense causal inference reaches its optimum only from the fusion start (its other five starts
+end 14 log-likelihood units, 31 AIC, worse than fusion); without that start the causal sum would be about $-57$. Causal
+inference with $p_c=1$ is exactly fusion, but $p_c=0.9999$ is not: with these precise $\sigma$s even a 0.01\% prior on
+separate causes splits the largest ($-450$\,ms) conflicts (KJ, one factor: 99 AIC better than fusion).
+
+\panel{1G, H}{Two-step factors} One factor: fusion 1.6--3.0, causal inference 1.0--2.5; with the weights fixed, $k$
+only widens the bimodal predictions. Switching 0.71--1.40, nearer 1 than the other models (HH lowest again). One per
+sense: fusion needs $k_V=2.4$--5 (at the bound for LN and RC) with $k_A$ 0.9--1.7, causal inference $k_V$ 1.3--4.6 with
+$k_A$ 0.9--2.1; switching $k_V$ 0.55--2.4 except DT (5, bound), $k_A$ 0.52--1.47. The factors help switching only in KJ,
+HH, LN, DT ($-6$ to $-22$) and slightly RC; MZ, BQ, EK and NC gain nothing.
+
+\panel{1I}{Fit lost with the single-cue $\sigma$s} $-\ln L$ of the two-step fit minus that of the joint fit with the same
+factors, summed: fusion 1037, 749, 140 (no factor, one factor, per sense), causal inference 357, 168, 131, switching 86,
+79, 71, against about 13 expected by chance for three parameters; nearly all of it is in the bimodal trials, and HH
+alone gives about half of each per-sense value. Switching loses least, but still more than chance in five of nine
+without a factor (likelihood-ratio test, $p<.01$; one factor: four, per sense: three). Its joint $\sigma_V$ stays close
+to the visual block's (panel D), but its low-noise $\sigma_A$ is 1.3--1.7 times the auditory block's in six of nine,
+much as in the other two models. Fusion's and causal inference's $\sigma_V$ return to the block value only when vision
+gets its own factor, and even then they lose about twice what switching loses.
+
+\textbf{Reading.} One shared factor is the defensible version of the Badde idea in the joint fits: it keeps the weights
+tied to the single-cue reliabilities, which is what fusion and causal inference claim, and it leaves the conclusions as
+they are (fusion never best; switching best summed, but not reliably ahead of causal inference, 1E). A factor per sense
+turns fusion into free-weight fusion (declined as a main model on 6 Dec): it narrows fusion's gap to switching ($-197$
+to $-72$) and lets causal inference tie with switching, because the low visual weight no longer has to come from the
+single-cue $\sigma$s, not because divided attention is shown. The two-step fits hold the $\sigma$s at the single-cue
+blocks' values (closest to the classic cue-combination test without a factor). They separate the models more widely
+because the models that weight the cues by single-cue reliabilities are hurt most: fusion trails unless vision's bimodal
+noise is raised 2.4--5 times while audition's is raised 0.9--1.7 times, and even then it is 209 [123, 304] behind
+switching; switching beats causal inference in all three two-step versions. But every model fits worse with the
+single-cue $\sigma$s, switching least, so they show which model is least hurt by them, not that switching fits them.
+Robust across all six versions: fusion is worse than both other models summed (every interval below 0); switching is
+reliably ahead of causal inference only in the two-step fits. Proposal: the joint fit with one factor (or shared
+$\sigma$) as the main fits, the two-step fits as the robustness check; with one factor HH's best model rests on
+$k=0.48$ (implausible), so either bound $k\ge1$ or keep shared $\sigma$. To be decided with the PI.
+}
+
+\vspace{0.3em}
+{\small\textbf{Per participant, joint fits} ($\Delta$AIC against fusion of the same version; best model by AIC; ties
+within 0.1 at KJ, one factor).\par}
+\begin{center}\footnotesize
+\begin{tabular}{l rrc rrc rrc}
+\toprule
+ & \multicolumn{3}{c}{Shared $\sigma$ (main)} & \multicolumn{3}{c}{One factor $k$} & \multicolumn{3}{c}{One per sense $k_A,k_V$}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+ & \B{CI} & \B{S} & best & \B{CI} & \B{S} & best & \B{CI} & \B{S} & best\\
+\midrule
+LN & $-20.9$ & $-53.9$ & \B{S} & $-22.8$ & $-40.1$ & \B{S} & $-19.5$ & $-27.1$ & \B{S}\\
+MZ & $-18.9$ & $-1.6$ & \B{CI} & $-17.7$ & $-1.6$ & \B{CI} & $-15.4$ & $+2.8$ & \B{CI}\\
+KJ & $-3.3$ & $-27.4$ & \B{S} & $-3.6$ & $-3.6$ & \B{CI} & $-1.3$ & $+1.3$ & \B{CI}\\
+BQ & $-21.7$ & $-14.8$ & \B{CI} & $-22.4$ & $-20.1$ & \B{CI} & $-22.9$ & $-20.1$ & \B{CI}\\
+EK & $-15.4$ & $-42.5$ & \B{S} & $-12.6$ & $-31.7$ & \B{S} & $-5.2$ & $-19.6$ & \B{S}\\
+HH & $-5.2$ & $+15.1$ & \B{CI} & $-5.0$ & $-11.4$ & \B{S} & $+0.6$ & $+8.5$ & \B{F}\\
+DT & $+1.1$ & $-20.6$ & \B{S} & $-0.1$ & $-11.2$ & \B{S} & $+1.8$ & $+3.9$ & \B{F}\\
+RC (2/3) & $-11.0$ & $-19.4$ & \B{S} & $-10.8$ & $-21.9$ & \B{S} & $-3.5$ & $-7.0$ & \B{S}\\
+NC (1/3) & $-22.1$ & $-32.2$ & \B{S} & $-19.5$ & $-30.8$ & \B{S} & $-5.7$ & $-15.1$ & \B{S}\\
+\midrule
+Summed & $-117.6$ & $-197.3$ &  & $-114.5$ & $-172.3$ &  & $-71.0$ & $-72.4$ & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+{\small\textbf{Per participant, two-step fits} ($\sigma$s from the single-cue blocks; $\Delta$AIC against two-step fusion
+of the same version; best model by AIC).\par}
+\begin{center}\footnotesize
+\begin{tabular}{l rrc rrc rrc}
+\toprule
+ & \multicolumn{3}{c}{No factor} & \multicolumn{3}{c}{One factor $k$} & \multicolumn{3}{c}{One per sense $k_A,k_V$}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+ & \B{CI} & \B{S} & best & \B{CI} & \B{S} & best & \B{CI} & \B{S} & best\\
+\midrule
+LN & $-168.7$ & $-314.0$ & \B{S} & $-138.8$ & $-181.4$ & \B{S} & $-22.6$ & $-35.3$ & \B{S}\\
+MZ & $-12.1$ & $-91.2$ & \B{S} & $-32.0$ & $-39.4$ & \B{S} & $-14.6$ & $-19.6$ & \B{S}\\
+KJ & $-39.0$ & $-203.4$ & \B{S} & $-98.5$ & $-152.3$ & \B{S} & $-1.0$ & $-18.2$ & \B{S}\\
+BQ & $-181.6$ & $-240.8$ & \B{S} & $-160.6$ & $-170.3$ & \B{S} & $-30.2$ & $-28.7$ & \B{CI}\\
+EK & $-183.9$ & $-223.5$ & \B{S} & $-159.8$ & $-193.7$ & \B{S} & $-6.2$ & $-32.3$ & \B{S}\\
+HH & $-243.9$ & $-306.0$ & \B{S} & $-232.8$ & $-275.6$ & \B{S} & $-6.9$ & $-54.6$ & \B{S}\\
+DT & $-267.5$ & $-313.9$ & \B{S} & $-190.2$ & $-209.5$ & \B{S} & $+1.8$ & $+1.2$ & \B{F}\\
+RC (2/3) & $-278.4$ & $-293.6$ & \B{S} & $-173.2$ & $-193.2$ & \B{S} & $-3.2$ & $-11.3$ & \B{S}\\
+NC (1/3) & $-103.1$ & $-113.4$ & \B{S} & $-90.6$ & $-96.4$ & \B{S} & $-6.0$ & $-10.7$ & \B{S}\\
+\midrule
+Summed & $-1478.3$ & $-2099.9$ &  & $-1276.6$ & $-1511.7$ &  & $-88.9$ & $-209.5$ & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{overviewpage}
+
+
+\end{document}

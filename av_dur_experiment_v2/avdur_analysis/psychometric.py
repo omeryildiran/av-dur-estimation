@@ -20,6 +20,8 @@ extrapolated (a reviewer's point on v1: the high-noise threshold lay outside the
 
 Bootstrap: parametric. Answers are drawn from the fitted curves at the tested levels (same number of
 trials per level) and refitted, starting from the fit; percentile 95% intervals.
+Model predictions (simulate_fits): answers drawn from a model's P("test longer") at the participant's own trials,
+each simulated dataset fitted from scratch exactly like the data (order_models.simulated_summary).
 Presentation order (reviewer 1 on v1): the analyses "unimodal_order" and "main_order" fit every condition
 twice, once on the test-first trials (order 1) and once on the test-second trials (order 2), with the same
 lapse groups as the pooled fits (the lapse is shared by both orders). Their conditions are labelled
@@ -170,6 +172,32 @@ def bootstrap(f, n_boot=N_BOOT, seed=0):
         lb, mb, sb = prob.unpack(r.x)
         out[b] = mb, sb, lb[f.lapse_group]
     return dict(mu=out[:, 0], sigma=out[:, 1], lapse=out[:, 2])
+
+
+SIM_METHOD = "fit_cells"            # how each simulated dataset is fitted: from scratch, exactly like the data
+
+
+def simulate_fits(cells, lapse_key=None, n_sim=N_BOOT, seed=0):
+    """The psychometric fits a model predicts, for comparison with the data's fits. cells: DataFrame with
+    condition, x, n and p, one row per tested level of the real experiment (p: the model's P("test longer"),
+    lapse included). n_sim datasets are drawn, k ~ Binomial(n, p) in every row, and each is fitted from scratch
+    exactly like the data (fit_cells, same lapse groups). Not refitted from a starting fit as in bootstrap():
+    per-order fits can have more than one optimum (flat test-first curves), and a shared start pulled the simulated
+    fits toward it (6 Dec 2026: 95% limits up to hundreds of ms apart in such conditions). Also returns the fit to
+    the expected answers (k = n p, "centre"). lapse_key: as in fit_cells. Returns (centre Fit, dict of
+    (n_sim, n_conditions) arrays mu, sigma and lapse)."""
+    cells = cells.reset_index(drop=True)
+    base = cells[["condition", "x", "n"]]
+    f0 = fit_cells(base.assign(k=cells["n"] * cells["p"]), lapse_key)
+    rng = np.random.default_rng(seed)
+    n, p = cells["n"].to_numpy(int), cells["p"].to_numpy(float)
+    out = np.empty((n_sim, 3, len(f0.conditions)))
+    for b in range(n_sim):
+        f = fit_cells(base.assign(k=rng.binomial(n, p).astype(float)), lapse_key)
+        if f.conditions != f0.conditions:
+            raise RuntimeError("conditions changed between simulated datasets")
+        out[b] = f.mu, f.sigma, f.lapse
+    return f0, dict(mu=out[:, 0], sigma=out[:, 1], lapse=out[:, 2])
 
 
 def derived(mu, sigma):

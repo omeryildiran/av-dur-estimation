@@ -91,8 +91,8 @@ def _mode(errorbar, group):
 
 def _pids_with(analysis, pids, complete_only):
     t = P.collect(analysis, pids)
-    if complete_only:
-        t = t[t.status == "complete"]
+    if complete_only:                    # since 17 Dec 2026: the analysed participants (D.ANALYSE_PARTIAL)
+        t = t[t.participant.isin(D.analysed_participants())]
     return t
 
 
@@ -206,19 +206,29 @@ def _bimodal_panel(ax, t, trials, noise, scale=1.0, points=True):
 def fig2_bimodal(who="MZ", pids=None, complete_only=False, points=True, save=True):
     table = _pids_with("main", pids, complete_only)
     noises = (D.NOISE_LOW, D.NOISE_HIGH)
-    if who == ALL:
+    if who == ALL:                                     # two participants per row (low | high noise each), square panels
         parts = sorted(table.participant.unique(), key=D.participants().index)
-        fig, axes = plt.subplots(len(parts), 2, figsize=(11, 4.0 * len(parts)), squeeze=False, sharey=True)
-        for row, pid in zip(axes, parts):
+        nrow = -(-len(parts) // 2)
+        fig, axes = plt.subplots(nrow, 4, figsize=(15, 3.75 * nrow + 1.6), squeeze=False, sharey=True)
+        for k, pid in enumerate(parts):
             t = table[table.participant == pid]
             trials = D.load(pid, "main")[0]
-            for ax, noise in zip(row, noises):
-                _bimodal_panel(ax, t, trials, noise, scale=0.7, points=points)
-                ax.set_title(f"{pid} ({t.status.iloc[0]}): {St.NOISE_LABELS[noise].split(' (')[0].lower()}")
-            row[1].set_ylabel("")
-        for ax in axes[-1]:
-            St.legend_outside(ax, "below", ncol=3, title="Conflict, visual - auditory (ms)",
-                              fontsize=plt.rcParams["legend.fontsize"] * 0.9)
+            r, c0 = divmod(k, 2)
+            for j, noise in enumerate(noises):
+                ax = axes[r, 2 * c0 + j]
+                _bimodal_panel(ax, t, trials, noise, scale=0.6, points=points)
+                ax.set_title(f"{pid}: {St.NOISE_LABELS[noise].split(' (')[0].lower()}", fontsize=11)
+                ax.set_box_aspect(1)
+                ax.tick_params(labelsize=9)
+                if j or c0:
+                    ax.set_ylabel("")
+                if r < nrow - 1:
+                    ax.set_xlabel("")
+        for ax in axes.ravel()[len(parts) * 2:]:
+            ax.set_visible(False)
+        for j in (0, 1):
+            St.legend_outside(axes[-1, j], "below", ncol=3, title="Conflict, visual - auditory (ms)",
+                              fontsize=plt.rcParams["legend.fontsize"] * 0.8)
         fig.tight_layout()
         return _save(fig, "fig2_bimodal_all", save)
 
@@ -495,7 +505,9 @@ def _order_unimodal_panels(a_pse, a_sig, t, mode, group):
 
 
 def _order_bimodal_panels(axes, t, mode, group, split="order"):
-    """axes: PSE low, PSE high, sigma low, sigma high; one line per value of column `split`."""
+    """axes: PSE low, PSE high, sigma low, sigma high; one line per value of column `split`. Low and high noise
+    share one y range (PSE and sigma each)."""
+    seen_all = {"shift_ms": [], "sigma": []}
     for j, (col, noise) in enumerate([(c, n) for c in ("shift_ms", "sigma") for n in (D.NOISE_LOW, D.NOISE_HIGH)]):
         ax = axes[j]
         color = St.NOISE_COLORS[noise]
@@ -513,10 +525,12 @@ def _order_bimodal_panels(axes, t, mode, group, split="order"):
         if col == "shift_ms":
             ax.axhline(0, **St.GUIDE)
             ax.plot([-450, 450], [-450, 450], color="0.75", lw=1, zorder=0)    # full visual capture
-        _order_ylim(ax, seen, log=col == "sigma")
+        seen_all[col] += seen
         ax.set_xlabel("Conflict: visual - auditory standard (ms)")
         ax.set_ylabel("PSE shift (ms)" if col == "shift_ms" else "σ (log units, psychometric)")
         ax.set_title(St.NOISE_LABELS[noise], fontsize=plt.rcParams["axes.titlesize"] * 0.8)
+    for j, col in enumerate(("shift_ms", "shift_ms", "sigma", "sigma")):
+        _order_ylim(axes[j], seen_all[col], log=col == "sigma")
 
 
 def _order_handles(split="order"):

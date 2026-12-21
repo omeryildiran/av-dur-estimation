@@ -1,0 +1,378 @@
+% Step-by-step guide: what VBMC adds to the maximum-likelihood fits, with the math and the code.
+% Build: from av_dur_experiment_v2 run  python docs/vbmc_guide/make_numbers.py HH  then, in this folder,
+%   latexmk -pdf vbmc_guide.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\graphicspath{{../../results/figures/vbmc/}}
+\input{numbers.tex}
+
+\lstset{language=Python, basicstyle=\ttfamily\small, keywordstyle=\color{blue!60!black}\bfseries,
+  commentstyle=\color{green!40!black}, stringstyle=\color{red!50!black}, frame=single, framesep=4pt,
+  rulecolor=\color{black!25}, backgroundcolor=\color{black!3}, columns=fullflexible, keepspaces=true,
+  showstringspaces=false, breaklines=true, xleftmargin=4pt, xrightmargin=4pt}
+
+\newsavebox{\keyboxbin}
+\newenvironment{keybox}[1][]%
+  {\def\kbtitle{#1}\setlength{\fboxsep}{7pt}\begin{lrbox}{\keyboxbin}%
+   \begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}%
+   \ifx\kbtitle\empty\else{\bfseries\kbtitle}\par\fi}%
+  {\end{minipage}\end{lrbox}\par\medskip\noindent
+   \fcolorbox{blue!40!black}{blue!3}{\usebox{\keyboxbin}}\par\medskip}
+
+\newcommand{\D}{\mathcal{D}}
+\newcommand{\btheta}{\boldsymbol{\theta}}
+\newcommand{\KL}{\mathrm{KL}}
+
+\title{What VBMC adds to a maximum-likelihood fit\\[2pt]
+\large A step-by-step guide with the math and the code, on participant \pid}
+\date{3 December 2026}
+\author{}
+
+\begin{document}
+\maketitle
+\vspace{-2em}
+\tableofcontents
+
+\begin{keybox}[In one paragraph]
+Your maximum-likelihood (ML) fit answers one question: \emph{which single set of parameters makes the data most
+probable?} VBMC (variational Bayesian Monte Carlo) answers two more, with the same likelihood function you already
+have: \emph{which parameter values are compatible with the data} (a posterior distribution, so a parameter stuck at
+a bound gets an honest interval), and \emph{how well does each model predict the data overall} (the model evidence,
+which compares models without counting parameters the way AIC does). It does this with a few hundred likelihood
+evaluations, about the cost of one BADS fit. It does not replace the ML fit and does not change the data: it adds
+uncertainty and a different model comparison, one participant at a time.
+\end{keybox}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{What you do now: maximum likelihood}
+
+\subsection{The likelihood}
+A participant's data $\D$ are counts: in every cell $j$ (block, noise level, conflict, test duration) there were
+$n_j$ trials and the answer ``test longer'' came $k_j$ times. A model with parameters $\btheta$ (for causal
+inference $\btheta = (\lambda, \sigma_A^\text{low}, \sigma_A^\text{high}, \sigma_V, p_c)$) predicts a probability
+$p_j(\btheta)$ for each cell, so
+\begin{equation}
+\log L(\btheta) = \log p(\D\mid\btheta) = \sum_j \Big[k_j \log p_j(\btheta) + (n_j-k_j)\log\big(1-p_j(\btheta)\big)\Big]
++ \text{const}.
+\end{equation}
+In the code this is \texttt{fitting.neg\_log\_lik} (it returns $-\log L$). It is exact and smooth, because
+$p_j(\btheta)$ is computed with formulas and quadrature, not by simulation.
+
+\subsection{The ML fit}
+\begin{equation}
+\hat\btheta = \arg\max_{\btheta}\ \log L(\btheta),
+\qquad \text{AIC} = 2k - 2\log L(\hat\btheta),\qquad \text{BIC} = k\log N - 2\log L(\hat\btheta),
+\end{equation}
+found by L-BFGS-B from 6 starts. This gives one number per parameter and one number per model.
+
+\subsection{What ML does not give you}
+\begin{enumerate}
+\item \textbf{No uncertainty on the model parameters.} You bootstrap the psychometric fits, but not the model fits.
+  You do not know whether $\sigma_V = 0.48$ means ``between 0.45 and 0.51'' or ``anywhere from 0.3 to 0.8''.
+\item \textbf{Parameters at a bound.} For \pid, causal inference gives $\hat p_c = \PcCauMl$, its upper bound.
+  A point at a bound says nothing about which other values fit almost as well.
+\item \textbf{Model comparison by counting parameters.} AIC charges 2 points per parameter, whatever the parameter
+  does. With $p_c = 1$, causal inference \emph{is} forced fusion (the posterior of a common cause is then always 1),
+  yet AIC still charges it for $p_c$.
+\end{enumerate}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{The Bayesian view: posterior and evidence}
+
+\subsection{Bayes' rule}
+Put a prior $p(\btheta)$ on the parameters (what values are allowed before seeing the data) and combine it with
+the same likelihood:
+\begin{equation}
+\underbrace{p(\btheta\mid\D)}_{\text{posterior}} =
+\frac{\overbrace{p(\D\mid\btheta)}^{\text{likelihood}}\ \overbrace{p(\btheta)}^{\text{prior}}}
+     {\underbrace{p(\D)}_{\text{evidence}}},\qquad
+p(\D) = \int p(\D\mid\btheta)\,p(\btheta)\,d\btheta .
+\end{equation}
+\begin{itemize}
+\item The \textbf{posterior} is a distribution over parameters: its median is a point estimate, its 2.5--97.5\%
+  range a 95\% credible interval.
+\item The \textbf{evidence} $p(\D\mid\text{model})$ is how probable the data are under the model \emph{averaged over
+  all parameter values the prior allows}, not only the best one.
+\end{itemize}
+With a flat prior, the posterior has its peak at the ML fit; the two approaches agree on the best point and differ
+in everything around it.
+
+\subsection{Why the evidence is a fair model comparison}
+A rough approximation (Laplace) shows what the evidence rewards:
+\begin{equation}
+\log p(\D) \approx \underbrace{\log L(\hat\btheta)}_{\text{fit}}
+\;+\; \underbrace{\sum_i \log\frac{\text{posterior width}_i}{\text{prior width}_i}}_{\text{Occam factor}\ (\le 0)} .
+\end{equation}
+Each parameter costs as much as the data narrow it down. A parameter the data pin down sharply costs a lot; a
+parameter the data barely constrain costs little; AIC instead charges every parameter the same 2 points (1 in log
+units). Comparing two models:
+\begin{equation}
+\log \text{BF}_{\text{causal}:\text{fusion}} = \log p(\D\mid\text{causal}) - \log p(\D\mid\text{fusion}).
+\end{equation}
+Common reading (Kass \& Raftery 1995, natural log): $|\log\text{BF}| < 1$ not worth more than a mention, 1--3
+positive, 3--5 strong, $>5$ very strong.
+
+\subsection{A shortcut for nested models (Savage--Dickey)}
+Fusion is causal inference with $p_c$ fixed at 1, and the other parameters have the same priors in both models. Then
+\begin{equation}
+\text{BF}_{\text{fusion}:\text{causal}} = \frac{p(p_c = 1\mid\D,\text{causal})}{p(p_c = 1\mid\text{causal})},
+\end{equation}
+the posterior density of $p_c$ at 1 divided by its prior density there (1 for a uniform prior). If the data push
+$p_c$ toward 1, the density there grows and fusion gains; if they push it away, causal inference gains. We use this
+in Section~\ref{sec:results} as a check on VBMC's evidence.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Why the integral is hard, and what VBMC does about it}
+
+\subsection{Brute force is out}
+The evidence is a 5-dimensional integral for causal inference. One likelihood evaluation takes about 0.1 s. A grid
+of 50 points per dimension needs $50^5 \approx 3\times10^8$ evaluations: about a year. MCMC (what PyMC does) draws
+posterior samples with $10^4$--$10^5$ evaluations (hours per fit here) and does not give the evidence directly.
+
+\subsection{Variational inference}
+Instead of the exact posterior, choose an approximation $q_\phi(\btheta)$ from a flexible family (VBMC uses a
+mixture of Gaussians, with parameters $\phi$) and make it as close as possible. The key identity, true for any $q$:
+\begin{equation}
+\log p(\D) = \underbrace{\mathbb{E}_{q}\big[\log p(\D,\btheta)\big] + H[q]}_{\text{ELBO}(\phi)}
+\;+\; \underbrace{\KL\big(q_\phi(\btheta)\,\big\|\,p(\btheta\mid\D)\big)}_{\ge 0},
+\end{equation}
+with $\log p(\D,\btheta) = \log p(\D\mid\btheta) + \log p(\btheta)$ (the ``log joint'') and $H[q]$ the entropy of
+$q$. Because the KL divergence is never negative, the ELBO (evidence lower bound) is at most $\log p(\D)$. Maximising
+the ELBO over $\phi$ does two things at once: $q$ moves toward the posterior (the KL shrinks), and the ELBO becomes an
+estimate of the log evidence.
+
+\subsection{The VBMC trick: a surrogate for the expensive part}
+The ELBO needs $\mathbb{E}_q[\log p(\D,\btheta)]$, an average of the log joint over $q$, and every evaluation of the
+log joint is expensive. VBMC (Acerbi 2018) replaces the log joint by a \emph{Gaussian-process} (GP) surrogate $f$
+fitted to the evaluations made so far. For a GP and a Gaussian mixture the average is a closed-form integral
+(Bayesian quadrature), so the ELBO can be maximised without new evaluations. The loop:
+\begin{enumerate}
+\item Evaluate the log joint at a few points around the start $x_0$ (your ML fit).
+\item Fit the GP surrogate $f(\btheta) \approx \log p(\D,\btheta)$ to all evaluations.
+\item Maximise the ELBO of $q_\phi$ against $f$ (cheap: no likelihood calls).
+\item \emph{Active sampling}: evaluate the true log joint where it is most informative, where $q$ has mass and the
+  GP is uncertain.
+\item Repeat 2--4 until the ELBO and $q$ stop changing (``stable'').
+\end{enumerate}
+The output is $q$ (draw as many posterior samples as you like, for free) and the ELBO with a standard deviation that
+says how sure the surrogate is about it.
+
+\begin{keybox}[How it compares]
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llll@{}}
+ & ML (L-BFGS-B / BADS) & MCMC (PyMC, emcee) & VBMC \\
+\midrule
+Output & best point & posterior samples & posterior + log evidence \\
+Evaluations & $\sim$100--500 per start & $10^4$--$10^5$ & a few hundred \\
+Needs gradients & L-BFGS-B yes, BADS no & PyMC's NUTS yes & no \\
+Needs code rewrite & -- & PyMC: yes (PyTensor) & no (your function) \\
+Good up to & any dimension & any dimension & about 10 parameters \\
+\end{tabular}
+\end{keybox}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{The code, step by step}
+Everything is in \texttt{avdur\_analysis/vbmc\_fits.py}; run it with
+\begin{lstlisting}
+python -m avdur_analysis.vbmc_fits --pids HH --models fusion causal
+\end{lstlisting}
+
+\subsection{Step 1: the sampling space and the priors}
+VBMC works best when parameters have similar scales, so the noises are sampled as $\log\sigma$. The priors are
+uniform within bounds in this space:
+\begin{lstlisting}
+LOG_SIGMA = (np.log(0.01), np.log(4.0))
+BOUNDS = dict(lapse=(0.0, 0.2), sigma=LOG_SIGMA, prob=(0.0, 1.0))      # hard bounds = prior support
+PLAUSIBLE = dict(lapse=(0.002, 0.1), sigma=(np.log(0.03), np.log(2.0)), prob=(0.02, 0.98))
+\end{lstlisting}
+\begin{itemize}
+\item $\lambda \sim U(0, 0.2)$, the same bounds as the ML fit.
+\item $\log\sigma \sim U(\log 0.01, \log 4)$: log-uniform in $\sigma$, no preferred scale.
+\item $p_c \sim U(0,1)$.
+\end{itemize}
+A uniform prior has a constant density, $\log p(\btheta) = -\sum_i \log(\text{width}_i)$:
+\begin{lstlisting}
+def log_prior_const(names):
+    return -sum(np.log(BOUNDS[kind(n)][1] - BOUNDS[kind(n)][0]) for n in names)
+\end{lstlisting}
+Fusion and causal inference share the $\lambda$ and $\sigma$ priors, so these terms cancel in the Bayes factor; only
+the prior on $p_c$ (width 1, $\log 1 = 0$) differs. \texttt{PLAUSIBLE} is not part of the prior: it only tells VBMC
+where to start looking.
+
+\subsection{Step 2: the log joint, built on your likelihood}
+\begin{lstlisting}
+def make_log_joint(model, des, names):
+    lp = log_prior_const(names)
+    def log_joint(theta):                           # theta in the sampling space
+        x = to_natural(np.ravel(theta), names)      # exp() of the log sigmas
+        return -F.neg_log_lik(x, model, des, names) + lp
+    return log_joint
+\end{lstlisting}
+This is the only model code VBMC sees: your \texttt{neg\_log\_lik}, unchanged, plus a constant.
+
+\subsection{Step 3: run VBMC from the ML fit}
+\begin{lstlisting}
+x0 = np.clip(to_sampling(ml_params, names), plb, pub)       # start at the ML fit
+vbmc = VBMC(log_joint, x0[None, :], lb[None, :], ub[None, :], plb[None, :], pub[None, :])
+vp, results = vbmc.optimize()
+\end{lstlisting}
+\texttt{vp} is the variational posterior $q$; \texttt{results} holds the ELBO (\texttt{results["elbo"]}), its SD
+(\texttt{"elbo\_sd"}), the number of evaluations (\texttt{"func\_count"}) and whether it converged
+(\texttt{"success\_flag"}).
+
+\subsection{Step 4: posterior samples and summaries}
+\begin{lstlisting}
+theta, _ = vp.sample(50_000)                   # free: no likelihood calls
+x = to_natural(theta, names)                   # back to sigma (not log sigma)
+median, lo, hi = np.median(x, 0), np.percentile(x, 2.5, 0), np.percentile(x, 97.5, 0)
+\end{lstlisting}
+Results are saved to \texttt{results/vbmc/HH\_<model>.json} and \texttt{\_samples.npz}.
+\texttt{vbmc\_fits.compare("HH")} puts the evidences next to AIC and BIC, and \texttt{fig\_posteriors("HH")} draws
+the marginals.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Results for \pid}\label{sec:results}
+
+\subsection{Model comparison}
+\begin{center}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Model & $\log L(\hat\btheta)$ & AIC & BIC & ELBO $\approx \log p(\D)$ & evaluations & time (s) \\
+\midrule
+Fusion & \loglikFus & \aicFus & \bicFus & \elboFus\ $\pm$ \elboSdFus & \nEvalFus & \secFus \\
+Causal inference & \loglikCau & \aicCau & \bicCau & \elboCau\ $\pm$ \elboSdCau & \nEvalCau & \secCau \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+\item Fit: causal inference is better by \dLoglik\ in log likelihood (at $p_c$ at its bound).
+\item AIC: $\Delta = \dAic$ (negative favours causal inference). BIC: $\Delta = \dBic$.
+\item Evidence: $\log\text{BF}_{\text{causal}:\text{fusion}} = \dLogEv \pm \dLogEvSd$ (Bayes factor
+  \bayesFactor).
+\item VBMC converged (stable): fusion \stableFus, causal inference \stableCau. A second run with another seed
+  gives the same evidences: fusion \elboFusSeedZero\ and \elboFusSeedOne, causal inference \elboCauSeedZero\ and
+  \elboCauSeedOne.
+\end{itemize}
+So AIC prefers causal inference (by 4), BIC and the evidence prefer fusion. Section~\ref{sec:prior} shows why, and
+that the evidence result rests on the prior for $p_c$.
+
+\begin{itemize}
+\item Savage--Dickey reading: $\text{BF}_{\text{fusion}:\text{causal}} = 1/\bayesFactor$ is the posterior density
+  of $p_c$ at 1 (prior density 1). It is large because the whole posterior sits within $10^{-3}$ of 1 (next section): the data push
+  $p_c$ toward 1, so by this rule fusion gains.
+\end{itemize}
+
+\subsection{Posteriors}
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{posteriors_\pid.pdf}
+\caption{Posterior marginals of \pid's parameters from VBMC (histograms of 50,000 samples): forced fusion green,
+causal inference purple. Dashed lines: the ML fit of the same model.}
+\end{figure}
+
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Parameter & ML (causal) & posterior median (causal) & 95\% credible interval \\
+\midrule
+$\lambda$ & \LapseCauMl & \LapseCauMedian & [\LapseCauLo, \LapseCauHi] \\
+$\sigma_A^\text{low}$ & \SaLowCauMl & \SaLowCauMedian & [\SaLowCauLo, \SaLowCauHi] \\
+$\sigma_A^\text{high}$ & \SaHighCauMl & \SaHighCauMedian & [\SaHighCauLo, \SaHighCauHi] \\
+$\sigma_V$ & \SvCauMl & \SvCauMedian & [\SvCauLo, \SvCauHi] \\
+$p_c$ & \PcCauMl & \PcCauMedian & [\PcCauLo, \PcCauHi] \\
+\bottomrule
+\end{tabular}
+\end{center}
+$p_c$: the whole posterior lies above 0.99; on the scale that matters, $1-p_c$ has median \qMedian\ and 95\%
+interval [\qLo, \qHi]. The table rounds this to 1.000.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Why the answer depends on the prior for $p_c$}\label{sec:prior}
+
+\subsection{What the likelihood says}
+Maximising the likelihood over the other four parameters with $p_c$ held fixed (a \emph{profile likelihood},
+\texttt{scipy.optimize} on \texttt{neg\_log\_lik}) gives:
+\begin{center}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+$1-p_c$ & 0 (fusion) & $10^{-5}$ & $3\times10^{-5}$ & $10^{-4}$ & $10^{-3}$ & $10^{-2}$ & $10^{-1}$ \\
+max $\log L$ & $-1180.7$ & $-1178.2$ & $\mathbf{-1177.7}$ & $-1177.9$ & $-1181.0$ & $-1188.7$ & $-1201.8$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The data want $p_c$ extremely close to 1, but not exactly 1. Why would $1-p_c = 3\times10^{-5}$ differ from 0?
+With the boxcar prior, the likelihood of two separate causes at a large conflict can be many orders of magnitude
+larger than that of one cause, so even a tiny prior $1-p_c$ lets the posterior $\pi$ drop for the $\pm450$ ms
+conflicts while small conflicts stay fused. That improves the fit by 3 log units. So ``$p_c \approx 1$'' does not
+mean ``always fuses'': it means fusion except at the largest conflicts.
+
+\subsection{What the prior does with it}
+The evidence averages the likelihood over the prior. Under $p_c \sim U(0,1)$ the region the data like,
+$1-p_c \in [10^{-5}, 10^{-3}]$, holds about 0.1\% of the prior mass, so the gain of 3 log units is outweighed by
+an Occam penalty of about $\log(0.001) \approx -7$: net $\approx -4$ to $-5$, the \dLogEv\ VBMC found.
+
+A different, equally defensible prior samples $u = \log_{10}(1-p_c) \sim U(-6, 0)$: every order of magnitude of
+$1-p_c$ gets the same prior mass (\texttt{--pc-prior log1m} in the code). Then that region holds a third of the
+prior mass:
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Prior on $p_c$ & ELBO (causal) & $\log\text{BF}_{\text{causal}:\text{fusion}}$ & posterior $1-p_c$: median [95\%] \\
+\midrule
+$p_c \sim U(0,1)$ & \elboCau & \dLogEv & \qMedian\ [\qLo, \qHi] \\
+$\log_{10}(1-p_c) \sim U(-6,0)$ & \elboCauLog & \dLogEvLog & \qLogMedian\ [\qLogLo, \qLogHi] \\
+\bottomrule
+\end{tabular}
+\end{center}
+With the second prior the evidence mildly favours causal inference (Bayes factor \bayesFactorLog). The likelihood is
+the same; only the question ``how likely did we think values like $1-p_c=10^{-4}$ were?'' changed.
+
+\begin{keybox}[The lesson for \pid]
+The data do not decide between fusion and causal inference for \pid: the answer turns on a prior choice about
+values of $p_c$ within $10^{-3}$ of 1. What the data do say firmly is the parameter side: all other parameters are
+nearly the same under both models (Figure above), and if causal inference is right, $1-p_c$ lies between about
+$10^{-5}$ and $10^{-3}$. ML alone (AIC $-4$) hides both points. A plausible way forward is to choose the $p_c$ prior
+on theoretical grounds, the same for every participant, before comparing participants, and to report the
+sensitivity.
+\end{keybox}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Caveats}
+\begin{itemize}
+\item \textbf{The evidence depends on the priors}; the posterior much less (with this much data). Here the
+  $\lambda$ and $\sigma$ priors cancel between fusion and causal inference, but the $p_c$ prior flips the Bayes
+  factor for \pid\ (Section~\ref{sec:prior}). State the priors whenever you report one.
+\item \textbf{The ELBO is a lower bound.} The difference between two ELBOs is a good estimate of the log Bayes factor
+  when $q$ fits both posteriors well. Check by running again with another seed (\texttt{--seed 1}): ELBOs should
+  agree within about their SD.
+\item \textbf{Parameters at a bound}: the posterior piles up against the bound; the median and interval are still
+  meaningful, but a Gaussian-mixture $q$ approximates such a shape less well (VBMC transforms bounded parameters
+  to make this easier).
+\item \textbf{Size}: VBMC is reliable up to about 10 parameters. The order models with contraction of each cue have
+  9, near the limit, and their likelihood is slower.
+\end{itemize}
+
+\section{Where it fits in your project}
+Your analysis is per participant, and VBMC is too: for each participant and model it gives parameter intervals and
+an evidence, with the likelihood you already have. Natural uses:
+\begin{itemize}
+\item intervals for $p_c$, $p_\text{switch}$, $g$ and $r$, which are often at or near a bound in the ML fits
+  (sample $p_c$ on the $\log(1-p_c)$ scale when it is near 1);
+\item per-participant Bayes factors between fusion, switching and causal inference, reported next to $\Delta$AIC;
+\item checking that a winning model wins by more than its prior choices (rerun with a different $p_c$ prior).
+\end{itemize}
+What it does not do: it does not make the data less noisy, and a hierarchical (group) model would need PyMC or
+similar with the likelihood rewritten, which is not needed for individual-level claims.
+
+\end{document}

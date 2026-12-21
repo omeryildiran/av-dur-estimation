@@ -1,0 +1,139 @@
+% Short progress report since the JoV rejection of v1. Numbers from the saved fits on 6 Dec 2026, DT added 10 Dec, partial RC and NC 17 Dec
+% (order_models.table(), order_models_cue.table(), model_figures.weight_table(), results/recovery/model).
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\graphicspath{{../../results/figures/}}
+
+\title{Audiovisual duration: progress since the JoV rejection}
+\date{17 December 2026}
+\author{}
+
+\begin{document}
+\maketitle
+\vspace{-3.5em}
+
+\section{Starting point}
+The v1 article (11 participants; cue switching won for 8) was submitted to JoV on 20 Aug 2026 and rejected.
+Rather than reanalyse v1, we decided to collect new data with every known v1 problem fixed, and to rebuild the
+analysis from scratch.
+
+\section{What changed in the experiment (v2, running since 19 Oct)}
+\begin{itemize}\itemsep1pt
+\item \textbf{Timing bug fixed:} the visual timing error that affected test-second trials in v1 is gone, and
+      every trial is checked for dropped or misaligned frames.
+\item \textbf{Conflicts interleaved:} all 9 conflicts (0, $\pm$83, $\pm$167, $\pm$250, $\pm$450 ms) are mixed
+      within each session. In v1 they were in separate blocks, so conflict was confounded with context and day. The
+      large conflicts are where the models differ most.
+\item \textbf{Single cues measured in the same participants:} auditory (low and high noise) and visual blocks with
+      staircases, about 160 trials per condition. Their $\sigma$s feed the models directly.
+\item \textbf{Simpler noise:} high auditory noise fixed at 1.0 for everyone; the per-person calibration was
+      dropped as unstable.
+\item \textbf{No bias term:} the cross-modal block became optional and the visual--auditory bias is not
+      modelled (decided with the PI, 28--31 Oct).
+\item \textbf{Trial numbers set by simulation, with a margin:} about 112 trials per main condition, about 2{,}000
+      main trials per person in three sessions (70 per condition already gave the same model recovery).
+\end{itemize}
+
+\section{Data}
+Complete: \textbf{LN, MZ, KJ, BQ, EK, HH, DT} (7). Partial: RC (main parts 1--2), NC (part 1), OY (auditory block only).
+Excluded: YL (data too noisy). Complete participants and the partial RC and NC (both single-cue blocks and at least
+one main part) are analysed, each one fitted separately; RC is the noisiest participant so far.
+
+\section{Analysis built}
+\begin{itemize}\itemsep1pt
+\item A new analysis package with notebooks: psychometric fits per condition, and joint maximum-likelihood fits
+      of all of a participant's single-cue and main trials for forced fusion, cue switching and causal inference.
+\item \textbf{Presentation order is part of every model}, because it turned out to be the largest effect in the
+      data: in the first interval of a trial, each cue's measurement is pulled toward the 500 ms standard and shifted by a
+      first-interval bias (a time-order error) before the cues are combined. This is the one model family used from
+      here on (decided 4 Dec; bias form since 5 Dec, which replaced a free reference that ran to its bounds).
+\item \textbf{Model recovery} for these models: the design tells them apart. 142 of 150 synthetic datasets are recovered by AIC (forced fusion 44/50, causal inference 49/50, switching 49/50); the 6 misses are fusion datasets fitted best by causal inference, which contains fusion as $p_c\to1$.
+\item VBMC (Bayesian evidence and parameter intervals) tried on HH as a check.
+\end{itemize}
+
+\section{Results, per participant}
+\textbf{Seen in every complete participant} (summaries that pool the 9 conflicts, Figure~\ref{fig:summary}):
+\begin{itemize}\itemsep1pt
+\item Vision gains influence when auditory noise rises: visual weight $-0.01$ to $0.19$ at low noise, $0.14$ to
+      $0.48$ at high noise.
+\item Vision gets less weight than its reliability would justify (clearly in most people).
+\item Nobody is reliably more precise with both cues: bimodal $\sigma$ is at or above the better single cue
+      (EK low 0.93 and MZ high 0.95, intervals including 1), where optimal integration predicts 0.77--0.96.
+\item A large order effect: $\sigma$ is lower when the test comes second in 126 of 162 main conditions (median 46\%
+      lower; HH barely). Building order into the models improves the fit in every participant, by 48--49 (NC, DT) to 568 AIC
+      points.
+\end{itemize}
+
+\textbf{Model comparison} (AIC difference from forced fusion, all three models with order; negative = better than
+fusion):
+
+\begin{center}\small
+\begin{tabular}{l rr l}
+\toprule
+ & Causal inference & Cue switching & Best \\
+\midrule
+LN & $-20.9$ & $-53.9$ & switching \\
+MZ & $-18.9$ & $-1.6$ & causal inference \\
+KJ & $-3.3$ & $-27.4$ & switching \\
+BQ & $-21.7$ & $-14.8$ & causal inference \\
+EK & $-15.4$ & $-42.5$ & switching \\
+HH & $-5.2$ & $+15.1$ & causal inference (weak) \\
+DT & $+1.1$ & $-20.6$ & switching \\
+RC (partial, 2/3) & $-11.0$ & $-19.4$ & switching \\
+NC (partial, 1/3) & $-22.1$ & $-32.2$ & switching \\
+\midrule
+Summed & $-117.6$ & $-197.3$ & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}\itemsep1pt
+\item Forced fusion is never the best model. It loses clearly in LN, MZ, KJ, BQ, EK, DT, RC and NC; HH is close to it.
+\item Cue switching is best for LN, EK, KJ, DT, RC and NC; causal inference for MZ and BQ, and weakly for HH. For DT causal
+      inference reduces to fusion ($p_c = 1$).
+\item The causal-inference fits put the probability of a common cause at 0.97 (BQ) or practically 1 (every other
+      complete participant): fusion that gives up only at the largest conflicts. The partial RC and NC are the first
+      below that ($p_c$ 0.62 and 0.42).
+\item \textbf{Robustness check:} with the order parameters fitted to the single-cue blocks alone and held fixed, fusion
+      is still never best; LN, KJ, EK, DT, RC and NC stay with switching and BQ with causal inference; MZ and HH (close calls)
+      move to switching. But for BQ and HH the order effect in bimodal trials clearly differs from the single-cue
+      blocks (the fixed version fits them 58--96 log-likelihood units worse, DT 29--36; EK, RC, NC 3--10), so the main
+      fits keep order fitted to all trials. For HH, a Bayesian check (VBMC, run before order was
+      added) found that the data cannot separate this from pure fusion: the answer depends on the prior.
+\end{itemize}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth,height=0.27\textheight,keepaspectratio]{models/fig8_weight_summary.pdf}
+\caption{\label{fig:summary}Per-participant summaries that pool the 9 conflicts. \textbf{A}: visual weight at low
+(red) and high (blue) auditory noise; open diamonds: optimal weight from the single-cue $\sigma$s. \textbf{B}: high
+noise, weight from small ($|c|\le167$ ms) and large ($|c|\ge250$ ms) conflicts. \textbf{C}: bimodal $\sigma$ divided
+by the better single-cue $\sigma$ (above 1 = worse with both cues); open diamonds: optimal. Bootstrap 95\%
+intervals.}
+\end{figure}
+
+\section{Open questions}
+\begin{itemize}\itemsep1pt
+\item \textbf{Positive and negative conflicts differ.} At high noise the PSE follows vision much less (in several
+      participants not at all) when vision is longer than audition. The models predict a weaker shift there too, but
+      not one that stops or reverses.
+\item \textbf{Presentation order} is the largest effect in the data. It is now built into every model as a
+      contraction of each cue with a first-interval bias (4--5 Dec); to confirm with the PI, together with the finding
+      that for BQ and HH it differs between single-cue and bimodal trials.
+\item \textbf{Single conditions are noisy} (about 112 trials each), so patterns of $\sigma$ against conflict cannot be
+      read from single points. The model comparison uses all trials and is not affected.
+\item \textbf{Next:} RC and NC to finish; whether to recruit more participants or add a targeted block for the
+      conflict asymmetry, to be decided with the PI. The manuscript revision (\texttt{manuscript\_v2}) started on 20
+      Nov.
+\end{itemize}
+\end{document}

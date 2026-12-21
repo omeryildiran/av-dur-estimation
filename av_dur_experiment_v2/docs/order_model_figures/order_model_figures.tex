@@ -1,0 +1,113 @@
+% The model fits in one short file: the three observer models with presentation order (contraction of each cue, the
+% one model family presented since 4 Dec 2026). The same figures as the model sections of docs/overview_report;
+% compacted on 6 Dec 2026. Rebuild after the figures change:
+%   latexmk -pdf order_model_figures.tex
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.6cm]{geometry}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\graphicspath{{../../results/figures/}}
+
+% \fig[height as a fraction of the text height]{file}{caption}
+\newcommand{\fig}[3][0.55]{%
+  \begin{figure}[H]\centering
+  \includegraphics[width=\textwidth,height=#1\textheight,keepaspectratio]{#2}
+  \caption{#3 \hfill{\scriptsize\texttt{\detokenize{#2}}}}
+  \end{figure}}
+\newcommand{\algobox}[2]{\par\smallskip\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+  \textbf{#1}\par\smallskip #2}}\par\smallskip}
+
+\title{Model fits: the three observer models with presentation order}
+\date{19 December 2026}
+\author{}
+
+\begin{document}
+\maketitle
+\vspace{-2.5em}
+
+\section*{The models}
+Forced fusion, causal inference and cue switching, each with presentation order built in: in the first interval of a
+trial, each cue's measurement is pulled toward the standard (500 ms) and shifted by a first-interval bias before the
+observer combines the cues,
+\[
+m_A' = g_A m_A + (1-g_A)\log 0.5 + b_A,\qquad m_V' = g_V m_V + (1-g_V)\log 0.5 + b_V \qquad (\text{log s}),
+\]
+and the second interval is used as it is ($g = 1$, $b = 0$: no order effect). In a single-cue block, $g$ is the
+$\sigma$ ratio (test second over test first) and $b$ a time-order error: the PSE is $500e^{b}$ ms with the test
+second and $500e^{-b/g}$ ms with the test first. The observer forms its estimate with its usual sensory noise and
+applies its combination rule (fusion: reliability-weighted average; switching: one cue per interval, vision with
+probability $p_s$; causal inference: fusion weighted by the posterior probability of a common cause), so in the main
+experiment the order effect follows from each model. Nine participants (complete: LN, MZ, KJ, BQ, EK, HH, DT; partial: RC, NC), each fitted
+separately to all of their single-cue and main trials; parameters: lapse, $\sigma_A^\text{low}$,
+$\sigma_A^\text{high}$, $\sigma_V$, $g_A, b_A, g_V, b_V$, plus $p_c$ (causal inference) or $p_s^\text{low},
+p_s^\text{high}$ (switching).
+
+\algobox{Fitting and comparing the models}{%
+\begin{enumerate}\itemsep1pt
+\item For one participant and model, compute $P(\text{test longer})$ for every cell (block, noise level, conflict,
+      test duration, order) from the parameters, exactly or by quadrature.
+\item Maximise the binomial log likelihood of all single-cue and main trials together (BADS, six starts).
+\item $\text{AIC} = 2k - 2\ln L$; $\Delta$AIC against forced fusion (negative: better), summed over participants with a
+      95\% interval from resampling participants.
+\end{enumerate}}
+
+\algobox{Predicting PSE and $\sigma$ from a model}{%
+\begin{enumerate}\itemsep1pt
+\item Take the participant's fitted parameters for the model.
+\item Run the main experiment as designed with the model as the observer (the same staircases, trial numbers and
+      balance of test-first and test-second trials in every condition, the order sequence and the easy trials drawn
+      afresh); each answer is drawn from the model's $P(\text{test longer})$, and the staircase moves on it.
+\item Fit the simulated answers with the same psychometric function as the data (orders pooled, and per order).
+\item Repeat 1000 times; plot the median (line) and 95\% range (band) of the PSE shift and $\sigma$.
+\end{enumerate}}
+
+\section{Model comparison}
+\fig[0.25]{order_models/fig_aic_heatmap_cue.pdf}{$\Delta$AIC against forced fusion per participant and summed.
+Negative (red): better than fusion. Fusion is never best; switching is best for LN, KJ, EK, DT, RC and NC, causal
+inference for MZ and BQ, and weakly for HH.}
+\fig[0.17]{order_models/fig_fit_summary_cue.pdf}{\textbf{A}: gain from the order terms (AIC with order minus without).
+\textbf{B, C}: contraction weights $g_A$, $g_V$ (1 = no order effect). \textbf{D}: first-interval biases $b_A$ (filled)
+and $b_V$ (open) as $100(e^{b}-1)$\%.}
+
+\emph{Robustness check.} With $g_A, b_A, g_V, b_V$ fitted to the single-cue blocks alone and held fixed, fusion is
+still never best (summed $\Delta$AIC: causal inference $-165$, switching $-272$); LN, KJ, EK, DT, RC and NC stay with switching and
+BQ with causal inference, while MZ and HH (close calls) move to switching. The cost of fixing order ($-\ln L$, fixed minus joint;
+small if the order effect were the same in both kinds of trial) is 3--14 for KJ, EK, RC and NC, 16--27 for LN and MZ, 29--36 for DT, but
+58--75 for BQ and 84--96 for HH: for them the order effect in bimodal trials differs from the single-cue blocks.
+
+\section{PSE and $\sigma$ against conflict}
+Points: the data's psychometric fits (bootstrap 95\% intervals). Lines and bands: each model's median and 95\% range
+over 1000 simulated experiments (box above). The data's PSE lies inside the model's 95\% range in 150 of 162
+conditions for switching, 134 for fusion and 132 for causal inference; for $\sigma$ in 149--152 for all three. RC and NC
+are partial (2 and 1 of 3 parts): their simulated experiments have only those parts.
+
+\fig[0.86]{order_models/fig_conflict_all_cue.pdf}{PSE shift and $\sigma$ against conflict, test first and second
+pooled. All panels share one y range: PSE $-400$ to 400\,ms, $\sigma$ 0.1--2.5 (log axis); an estimate beyond a limit is an open triangle at the edge.}
+\fig[0.82]{order_models/fig_predictions_shift_ms_all_cue.pdf}{PSE shift per order (test first, test second). A PSE
+outside the tested 50--2000 ms is not drawn. One y range for all panels, $-600$ to 600\,ms.}
+\fig[0.82]{order_models/fig_predictions_sigma_all_cue.pdf}{Psychometric $\sigma$ per order (log axis).}
+
+\fig[0.33]{order_models/fig_unimodal_order_effects.pdf}{Single-cue order effects: PSE ratio (test first / second) and
+$\sigma$ ratio (second / first), log axes, 1 = no order effect. Black: data (95\% bootstrap interval); coloured: each
+model's median and 95\% range from data simulated at the participant's own trials.}
+
+\section{Model and parameter recovery}
+50 synthetic datasets per model (cells of a randomly chosen complete participant, parameters drawn from the spread of the nine real fits; run on 19 Dec 2026 with BADS), each fitted
+with all three models.
+\IfFileExists{../../results/figures/recovery/fig_model_recovery_aic_order_cue_bads.pdf}{%
+\fig[0.15]{recovery/fig_model_recovery_aic_order_cue_bads.pdf}{Model recovery by AIC: 142 of 150 datasets; the misses
+are almost all between fusion and causal inference, which contains fusion as $p_c\to1$.}
+\fig[0.3]{recovery/fig_parameter_recovery_order_cue_bads.pdf}{Parameter recovery: true against recovered values. The biases
+are recovered with $r = 0.95$--$1.00$; $g_V$ is the least precise order parameter in fusion and causal inference; $p_c$ cannot be recovered when its true
+value is near 1.}
+}{\textit{The recovery figures will appear here.}}
+
+\end{document}

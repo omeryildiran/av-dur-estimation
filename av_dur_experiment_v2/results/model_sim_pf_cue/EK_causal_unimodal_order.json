@@ -1,0 +1,24 @@
+{
+  "participant": "EK",
+  "model": "causal",
+  "analysis": "unimodal_order",
+  "variant": "cue",
+  "fingerprint": "9381434e5b47",
+  "n_sim": 1000,
+  "seed": 0,
+  "method": "fit_cells",
+  "centre_at_bound": [],
+  "settings": {
+    "lapse_max": 0.1,
+    "mu_bounds": [
+      -2.0,
+      2.0
+    ],
+    "sigma_bounds": [
+      0.01,
+      5.0
+    ],
+    "min_rt_s": 0.0
+  },
+  "fitted": "2026-12-19T03:02:44"
+}

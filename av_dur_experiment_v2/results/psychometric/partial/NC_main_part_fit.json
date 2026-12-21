@@ -1,0 +1,28 @@
+{
+  "participant": "NC",
+  "analysis": "main_part",
+  "status": "partial",
+  "fingerprint": "82f48a30aeca",
+  "data_files": [
+    "NC_main_part1_20261216-134046.csv"
+  ],
+  "n_trials": 675,
+  "nll": 275.83661108149437,
+  "at_bound": [],
+  "lapse_groups": "noise_part",
+  "n_boot": 1000,
+  "seed": 0,
+  "settings": {
+    "lapse_max": 0.1,
+    "mu_bounds": [
+      -2.0,
+      2.0
+    ],
+    "sigma_bounds": [
+      0.01,
+      5.0
+    ],
+    "min_rt_s": 0.0
+  },
+  "fitted": "2026-12-17T19:31:15"
+}

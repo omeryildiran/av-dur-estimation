@@ -1,0 +1,29 @@
+{
+  "participant": "NC",
+  "analysis": "unimodal",
+  "status": "partial",
+  "fingerprint": "c603a1534fae",
+  "data_files": [
+    "NC_unimodal_auditory_20261216-131739.csv",
+    "NC_unimodal_visual_20261216-141737.csv"
+  ],
+  "n_trials": 477,
+  "nll": 224.98371709773025,
+  "at_bound": [],
+  "lapse_groups": "task",
+  "n_boot": 1000,
+  "seed": 0,
+  "settings": {
+    "lapse_max": 0.1,
+    "mu_bounds": [
+      -2.0,
+      2.0
+    ],
+    "sigma_bounds": [
+      0.01,
+      5.0
+    ],
+    "min_rt_s": 0.0
+  },
+  "fitted": "2026-12-17T19:28:39"
+}

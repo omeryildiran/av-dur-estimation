@@ -8,6 +8,7 @@
     fig6_sigma_models(who)       the same for sigma
     fig7_posterior_common(who)   causal inference: posterior probability of a common cause against conflict
     fig8_weight_summary()        model-free: visual weight vs optimal, small vs large conflicts, bimodal precision
+    fig9_weight_by_conflict()    visual weight at each conflict (negative vs positive side), data and models
 
 Model predictions of PSE and sigma: the model's P(test longer) at the participant's tested cells (same
 trial counts, lapse included) is fitted with the same psychometric function as the data (fractional
@@ -44,13 +45,13 @@ def _save(fig, name, save):
 
 
 def fits(pids=None, models=M.MODELS, **kw):
-    """Table of the saved joint fits (fitted now if missing)."""
-    return F.fit_all(pids, models, **kw)
+    """Table of the saved joint fits (fitted now if missing); default: complete participants only."""
+    return F.fit_all(pids or D.analysed_participants(), models, **kw)
 
 
 def delta_aic(table, ref=REF, crit="aic"):
     wide = table.pivot(index="participant", columns="model", values=crit)
-    wide = wide.loc[[p for p in D.participants() if p in wide.index]]
+    wide = wide.loc[[p for p in D.analysed_participants() if p in wide.index]]
     return wide.sub(wide[ref], axis=0)[[m for m in M.MODELS if m in wide.columns]]
 
 
@@ -99,7 +100,7 @@ def optimal_table(observed="matched"):
     bimodal sigma (psychometric sigmas throughout; the sqrt 2 cancels). observed: "matched" (0 conflict) or
     "mean" (mean over conflicts). 95% intervals from the bootstrap samples."""
     rows = []
-    for pid in D.participants():
+    for pid in D.analysed_participants():
         bu, bm = P.load_boot(pid, "unimodal"), P.load_boot(pid, "main")
         if bu is None or bm is None or "V" not in list(bu["conditions"]):
             continue
@@ -162,7 +163,7 @@ def weight_table():
       ratio_opt  optimal sigma_A sigma_V / sqrt(sigma_A^2 + sigma_V^2) / the better unimodal sigma
     Unimodal and main bootstrap draws are independent and paired by index."""
     rows = []
-    for pid in D.participants():
+    for pid in D.analysed_participants():
         bu, bm = P.load_boot(pid, "unimodal"), P.load_boot(pid, "main")
         if bu is None or bm is None or "V" not in list(bu["conditions"]):
             continue
@@ -245,6 +246,95 @@ def fig8_weight_summary(save=True):
     St.panel_labels(axes)
     fig.tight_layout()
     return _save(fig, "fig8_weight_summary", save)
+
+
+def weight_by_conflict(pid):
+    """Visual weight at each conflict, w(c) = (mu(c) - mu(0)) / log(S_V / S_A), from the bootstrap of the main
+    psychometric fits (median, 95% interval), per noise level. Fusion with a fixed weight gives the same w at every
+    conflict; a w that falls toward 0 for large |c| means the visual influence levels off. The conflicts are
+    symmetric in ms but not in log units (-450 ms: log(50/500) = -2.30; +450 ms: log(950/500) = +0.64), so the
+    negative side is estimated much more precisely."""
+    bm = P.load_boot(pid, "main")
+    return _weight_rows(list(bm["conditions"]), bm["mu"]).assign(participant=pid)
+
+
+def _weight_rows(conditions, mu):
+    """w(c) per draw of mu (n_draws x conditions, main conditions AV_<noise>_<conflict>): median, 95% range."""
+    conditions = [str(c) for c in conditions]
+    rows = []
+    for noise, tag in ((D.NOISE_LOW, "low"), (D.NOISE_HIGH, "high")):
+        m0 = mu[:, conditions.index(f"AV_{tag}_+0")]
+        for i, c in enumerate(conditions):
+            if not c.startswith(f"AV_{tag}_") or c.endswith("_+0"):
+                continue
+            cms = int(c.rsplit("_", 1)[1])
+            w = (mu[:, i] - m0) / np.log((1000 * D.STANDARD_S + cms) / (1000 * D.STANDARD_S))
+            rows.append(dict(noise=noise, conflict_ms=cms, w=np.median(w), w_lo=np.percentile(w, 2.5),
+                             w_hi=np.percentile(w, 97.5)))
+    return pd.DataFrame(rows)
+
+
+def model_weight_by_conflict(pid, model, order_model=True):
+    """The same weight from a model: by default from the main order model's simulated psychometric fits (contraction
+    of each cue; order_models.simulated_fits, "main": the main experiment as designed, run with the model answering,
+    orders pooled, fitted the same way as the data), median and 95% range over the simulated experiments, as the data's
+    bootstrap. order_model=False: the model without order (its expected answers, no range)."""
+    if order_model:
+        from . import order_models as O
+        r = O.simulated_fits(pid, model, "main")
+        return _weight_rows(r["conditions"], r["draws"]["mu"]).assign(participant=pid, model=model)
+    t = predicted_pf(pid, model)
+    rows = []
+    for noise, g in t.groupby("noise"):
+        m0 = g.loc[g.conflict_ms == 0, "mu"].iloc[0]
+        for r in g[g.conflict_ms != 0].itertuples():
+            rows.append(dict(participant=pid, model=model, noise=noise, conflict_ms=r.conflict_ms,
+                             w=(r.mu - m0) / np.log((1000 * D.STANDARD_S + r.conflict_ms) / (1000 * D.STANDARD_S))))
+    return pd.DataFrame(rows)
+
+
+def fig9_weight_by_conflict(pids=None, save=True, ylim=(-0.6, 1.4)):
+    """Visual weight at each conflict (weight_by_conflict), one row per participant, columns low | high auditory
+    noise. Points: data (bootstrap 95% interval, cut at ylim); lines and bands: the order models (contraction of each
+    cue, orders pooled), median and 95% range of the weight in fits to experiments simulated from each model
+    (model_weight_by_conflict; v1 colours and styles);
+    dotted grey: the reliability-optimal weight from the unimodal sigmas. x: conflict in ms; left of 0 the visual
+    standard is shorter than the auditory one."""
+    pids = pids or D.analysed_participants()
+    wt = weight_table().set_index(["participant", "noise"])
+    fig, axes = plt.subplots(len(pids), 2, figsize=(11, 2.9 * len(pids)), sharex=True, squeeze=False)
+    for row, pid in zip(axes, pids):
+        data = weight_by_conflict(pid)
+        mods = pd.concat([model_weight_by_conflict(pid, m) for m in M.MODELS], ignore_index=True)
+        for ax, noise in zip(row, (D.NOISE_LOW, D.NOISE_HIGH)):
+            color = St.NOISE_COLORS[noise]
+            ax.axhline(0, **St.GUIDE)
+            ax.axvline(0, **St.GUIDE)
+            if (pid, noise) in wt.index:
+                ax.axhline(wt.loc[(pid, noise), "w_opt"], color="0.5", ls=":", lw=1.4)
+            for m in M.MODELS:
+                g = mods[(mods.model == m) & np.isclose(mods.noise, noise)].sort_values("conflict_ms")
+                st = St.MODEL_STYLE[m]
+                for side in (g.conflict_ms < 0, g.conflict_ms > 0):
+                    ax.plot(g.conflict_ms[side], g.w[side], color=st["color"], ls=st["ls"], lw=St.MODEL_LW)
+                    if "w_lo" in g:
+                        ax.fill_between(g.conflict_ms[side], g.w_lo[side], g.w_hi[side], color=st["color"],
+                                        alpha=St.BAND_ALPHA[m], lw=0)
+            d = data[np.isclose(data.noise, noise)].sort_values("conflict_ms")
+            w = np.clip(d.w, *ylim)
+            lo, hi = np.clip(d.w_lo, *ylim), np.clip(d.w_hi, *ylim)
+            ax.errorbar(d.conflict_ms, w, yerr=[np.maximum(w - lo, 0), np.maximum(hi - w, 0)], fmt="o", color=color,
+                        ms=6, capsize=3, lw=1.2)
+            ax.set_ylim(*ylim)
+            ax.set_title(f"{pid}: {St.NOISE_LABELS[noise].split(' (')[0].lower()}", fontsize=11)
+        row[0].set_ylabel("Visual weight w(c)")
+    for ax in axes[-1]:
+        ax.set_xlabel("Conflict S_V − S_A (ms)")
+    handles = [Line2D([], [], color=St.MODEL_STYLE[m]["color"], ls=St.MODEL_STYLE[m]["ls"], label=St.MODEL_STYLE[m]["label"])
+               for m in M.MODELS] + [Line2D([], [], color="0.5", ls=":", label="reliability-optimal")]
+    fig.legend(handles=handles, loc="upper center", ncol=4, bbox_to_anchor=(0.5, 1.0), fontsize=10)
+    fig.tight_layout(rect=(0, 0, 1, 0.975))
+    return _save(fig, "fig9_weight_by_conflict", save)
 
 
 # ── figures 2-4: model comparison ────────────────────────────────────────────
@@ -342,16 +432,26 @@ def _models_panels(axes, meas, pred, col, who, mode):
                 r = rows.iloc[0]
                 y = r[col]
                 yerr = [[y - r[f"{col}_lo"]], [r[f"{col}_hi"] - y]] if mode == "ci" else None
-            ax.errorbar(c, y, yerr=yerr, fmt="o", color=rgba, mec=rgba, ms=8, capsize=5, lw=1.6, zorder=5)
+            lo_, hi_ = St.SIGMA_LIM if col == "sigma" else St.PSE_LIM
+            if lo_ <= y <= hi_:
+                ax.errorbar(c, y, yerr=yerr, fmt="o", color=rgba, mec=rgba, ms=8, capsize=5, lw=1.6, zorder=5)
+            else:
+                St.clip_marks(ax, [c], [y], lo_, hi_, St.NOISE_COLORS[noise])
         for m in M.MODELS:
             pm = pn[pn.model == m].groupby("conflict_ms")[col]
             sty = St.MODEL_STYLE[m]
             mean = pm.mean()
             ax.plot(mean.index, mean.to_numpy(), color=sty["color"], ls=sty["ls"], marker=sty["marker"], ms=5,
-                    mfc="white", lw=1.8, zorder=4)
+                    mfc="white", lw=St.MODEL_LW, zorder=4)
             if group and pm.size().min() > 1:
                 sem = pm.std(ddof=1) / np.sqrt(pm.size())
                 ax.fill_between(mean.index, mean - sem, mean + sem, color=sty["color"], alpha=0.12, lw=0)
+        if not group and f"{col}_lo" in pn:          # simulated 95% range per model
+            for m in M.MODELS:
+                b = pn[pn.model == m].sort_values("conflict_ms")
+                ax.fill_between(b.conflict_ms, b[f"{col}_lo"], b[f"{col}_hi"], color=St.MODEL_STYLE[m]["color"],
+                                alpha=St.BAND_ALPHA[m], lw=0, zorder=2)
+        St.fixed_y(ax, col)                          # one y range for every participant and noise level
         ax.axvline(0, **St.GUIDE)
         ax.set_xlabel("Conflict: visual - auditory standard (ms)")
         ax.set_title(St.NOISE_LABELS[noise], fontsize=plt.rcParams["axes.titlesize"] * 0.8)
@@ -362,28 +462,34 @@ def _models_panels(axes, meas, pred, col, who, mode):
 
 def _model_handles():
     hs = [Line2D([], [], color="0.3", marker="o", lw=0, label="Data")]
-    return hs + [Line2D([], [], color=s["color"], ls=s["ls"], marker=s["marker"], mfc="white", label=s["label"])
+    return hs + [Line2D([], [], color=s["color"], ls=s["ls"], lw=St.MODEL_LW, marker=s["marker"], mfc="white", label=s["label"])
                  for s in St.MODEL_STYLE.values()]
 
 
-def _fig_models(col, ylabel, who, errorbar, save, name):
-    table = fits()
-    pids = [p for p in D.participants() if p in set(table.participant)]
-    meas, pred = _measured(pids), predictions(pids)
+def _fig_models(col, ylabel, who, errorbar, save, name, pids=None, pred_fn=None, save_fn=None, note=""):
+    """pids / pred_fn / save_fn: other participants, predictions (pids -> table) and saving, for the order-aware
+    models fitted to pooled orders (order_models.fig_pooled)."""
+    if pids is None:
+        table = fits()
+        pids = [p for p in D.analysed_participants() if p in set(table.participant)]
+    meas, pred = _measured(pids), (pred_fn or predictions)(pids)
+    save_fn = save_fn or _save
     if who == "all":
         fig, axes = plt.subplots(len(pids), 2, figsize=(12, 3.8 * len(pids)), squeeze=False, sharex=True)
         for row, pid in zip(axes, pids):
             _models_panels(row, meas[meas.participant == pid], pred[pred.participant == pid], col, pid,
                            "ci" if errorbar == "auto" else errorbar)
-            row[0].set_ylabel(f"{pid}\n{ylabel}")
+            row[0].set_ylabel(f"{D.label(pid)}\n{ylabel}")
         for row in axes[1:]:
             for ax in row:
                 ax.set_title("")
         for ax in axes[:-1].ravel():
             ax.set_xlabel("")
         fig.legend(handles=_model_handles(), loc="lower center", ncol=4, bbox_to_anchor=(0.5, -0.02))
+        if note:
+            fig.suptitle(note, y=1.0)
         fig.tight_layout()
-        return _save(fig, f"{name}_all", save)
+        return save_fn(fig, f"{name}_all", save)
     group = who == "group"
     mode = ("sem" if group else "ci") if errorbar == "auto" else errorbar
     sel = pids if group else [who]
@@ -393,10 +499,10 @@ def _fig_models(col, ylabel, who, errorbar, save, name):
     axes[1].legend(handles=_model_handles(), loc="upper left", fontsize=12)
     St.panel_labels(axes)
     label = f"Group (N = {len(sel)})" if group else who
-    fig.suptitle(f"{label}; data error bars: {'SEM' if mode == 'sem' else 'bootstrap 95% CI' if mode == 'ci' else mode}",
-                 y=1.02)
+    fig.suptitle(f"{label}; data error bars: {'SEM' if mode == 'sem' else 'bootstrap 95% CI' if mode == 'ci' else mode}"
+                 + (f"\n{note}" if note else ""), y=1.02)
     fig.tight_layout()
-    return _save(fig, f"{name}_{who}", save)
+    return save_fn(fig, f"{name}_{who}", save)
 
 
 def fig5_pse_models(who="group", errorbar="auto", save=True):
@@ -409,9 +515,14 @@ def fig6_sigma_models(who="group", errorbar="auto", save=True):
 
 # ── figure 7: posterior probability of a common cause ────────────────────────
 
-def posterior_by_conflict(pid, n_gh=64, p_c="shared"):
+def posterior_by_conflict(pid, n_gh=64, p_c="shared", order_model=True):
     """Causal-inference fit: mean posterior P(C=1) for the standard interval (m_A around 500 ms, m_V around
-    500 ms + conflict) at every tested conflict and noise level, by Gauss-Hermite quadrature."""
+    500 ms + conflict) at every tested conflict and noise level, by Gauss-Hermite quadrature. By default from the
+    main order model (order_models_cue.posterior_by_conflict: averaged over the standard first and second);
+    order_model=False: the causal-inference fit without order."""
+    if order_model:
+        from . import order_models_cue as C
+        return C.posterior_by_conflict(pid, n_gh)
     rec = F.fit(pid, "causal", p_c=p_c, verbose=False)
     prm = rec["params"]
     x, w = np.polynomial.hermite.hermgauss(n_gh)
@@ -430,7 +541,7 @@ def posterior_by_conflict(pid, n_gh=64, p_c="shared"):
 
 
 def fig7_posterior_common(who="all", save=True):
-    pids = [p for p in D.participants() if F.design(p).main.size]
+    pids = [p for p in D.analysed_participants() if F.design(p).main.size]
     post = pd.concat([posterior_by_conflict(p) for p in pids], ignore_index=True)
 
     def panel(ax, t, group=False):

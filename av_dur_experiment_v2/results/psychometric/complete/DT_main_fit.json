@@ -1,0 +1,30 @@
+{
+  "participant": "DT",
+  "analysis": "main",
+  "status": "complete",
+  "fingerprint": "d6f60f5b253d",
+  "data_files": [
+    "DT_main_part1_20261204-133439.csv",
+    "DT_main_part2_20261207-130750.csv",
+    "DT_main_part3_20261209-125158.csv"
+  ],
+  "n_trials": 2022,
+  "nll": 991.7288141966301,
+  "at_bound": [],
+  "lapse_groups": "noise",
+  "n_boot": 1000,
+  "seed": 0,
+  "settings": {
+    "lapse_max": 0.1,
+    "mu_bounds": [
+      -2.0,
+      2.0
+    ],
+    "sigma_bounds": [
+      0.01,
+      5.0
+    ],
+    "min_rt_s": 0.0
+  },
+  "fitted": "2026-12-10T16:37:00"
+}

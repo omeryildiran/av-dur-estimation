@@ -1,0 +1,32 @@
+{
+  "participant": "LN",
+  "analysis": "unimodal",
+  "status": "complete",
+  "fingerprint": "65670e3209d3",
+  "data_files": [
+    "LN_unimodal_auditory_20261201-141541.csv",
+    "LN_unimodal_visual_20261201-143545.csv"
+  ],
+  "n_trials": 477,
+  "nll": 245.9051975141658,
+  "at_bound": [
+    "lapse[0]",
+    "lapse[1]"
+  ],
+  "lapse_groups": "task",
+  "n_boot": 1000,
+  "seed": 0,
+  "settings": {
+    "lapse_max": 0.1,
+    "mu_bounds": [
+      -2.0,
+      2.0
+    ],
+    "sigma_bounds": [
+      0.01,
+      5.0
+    ],
+    "min_rt_s": 0.0
+  },
+  "fitted": "2026-12-03T15:25:43"
+}

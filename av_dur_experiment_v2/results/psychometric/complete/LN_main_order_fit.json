@@ -1,0 +1,32 @@
+{
+  "participant": "LN",
+  "analysis": "main_order",
+  "status": "complete",
+  "fingerprint": "0732dc3e0833",
+  "data_files": [
+    "LN_main_part1_20261201-144352.csv",
+    "LN_main_part2_20261202-120527.csv",
+    "LN_main_part3_20261203-142239.csv"
+  ],
+  "n_trials": 2021,
+  "nll": 901.5981080163034,
+  "at_bound": [
+    "mu[18]"
+  ],
+  "lapse_groups": "noise",
+  "n_boot": 1000,
+  "seed": 0,
+  "settings": {
+    "lapse_max": 0.1,
+    "mu_bounds": [
+      -2.0,
+      2.0
+    ],
+    "sigma_bounds": [
+      0.01,
+      5.0
+    ],
+    "min_rt_s": 0.0
+  },
+  "fitted": "2026-12-03T15:15:53"
+}

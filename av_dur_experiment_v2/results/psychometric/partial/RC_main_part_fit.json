@@ -1,0 +1,29 @@
+{
+  "participant": "RC",
+  "analysis": "main_part",
+  "status": "partial",
+  "fingerprint": "92a7f3487b91",
+  "data_files": [
+    "RC_main_part1_20261214-160416.csv",
+    "RC_main_part2_20261215-134341.csv"
+  ],
+  "n_trials": 1346,
+  "nll": 708.0630995919264,
+  "at_bound": [],
+  "lapse_groups": "noise_part",
+  "n_boot": 1000,
+  "seed": 0,
+  "settings": {
+    "lapse_max": 0.1,
+    "mu_bounds": [
+      -2.0,
+      2.0
+    ],
+    "sigma_bounds": [
+      0.01,
+      5.0
+    ],
+    "min_rt_s": 0.0
+  },
+  "fitted": "2026-12-17T19:31:06"
+}

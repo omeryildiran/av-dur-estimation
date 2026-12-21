@@ -26,6 +26,11 @@ MODEL_STYLE = {"fusion": dict(color="#2ca02c", ls="--", marker="s", label="Force
                "causal": dict(color="#600c70", ls="-", marker="o", label="Causal inference"),
                "switching": dict(color="#080529", ls=":", marker="^", label="Cue switching")}
 GUIDE = dict(color="0.6", ls="--", lw=1.0, zorder=0)
+MODEL_LW = 2.4                                         # model lines (17 Dec 2026: thicker than the 1.6-1.8 before)
+PSE_LIM = (-400.0, 400.0)                              # PSE shift (ms): one y range for every participant and noise level
+PSE_LIM_ORDER = (-600.0, 600.0)                        # the same, test first / second fitted apart (order bias adds to the shift)
+SIGMA_LIM = (0.1, 2.5)                                 # psychometric sigma (log axis): likewise
+BAND_ALPHA = {"fusion": 0.15, "causal": 0.12, "switching": 0.07}   # simulated 95% ranges; dark colours lighter
 PANEL_LABELS = list("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
 DURATION_TICKS_MS = [50, 100, 200, 500, 1000, 2000]
 
@@ -62,8 +67,30 @@ def conflict_rgba(noise, k, n):
 
 def panel_labels(axes, labels=None, x=-0.14, y=1.06, **kw):
     for ax, lab in zip(np.ravel(axes), labels or PANEL_LABELS):
-        ax.text(x, y, lab, transform=ax.transAxes, fontweight="bold", va="top",
+        ax.text(x, y, lab, transform=ax.transAxes, va="top",
                 fontsize=plt.rcParams["axes.titlesize"] * 1.1, **kw)
+
+
+def fixed_y(ax, col, pse_lim=None):
+    """The shared y range for a PSE-shift ("shift_ms") or sigma panel (sigma on a plain-labelled log axis)."""
+    if col == "sigma":
+        ax.set_yscale("log")
+        ax.set_ylim(*SIGMA_LIM)
+        plain_log_y(ax)
+    else:
+        lim = pse_lim or PSE_LIM
+        ax.set_ylim(*lim)
+        ax.set_yticks(np.arange(lim[0], lim[1] + 1, 200))
+    return ax.get_ylim()
+
+
+def clip_marks(ax, x, y, lo, hi, color):
+    """Estimates outside [lo, hi]: drawn at the edge as open triangles (the axis is limited on purpose)."""
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    for sel, yy, mk in ((y > hi, hi, "^"), (y < lo, lo, "v")):
+        if sel.any():
+            ax.scatter(x[sel], np.full(sel.sum(), yy), marker=mk, s=40, facecolors="white", edgecolors=color,
+                       linewidths=1.3, zorder=6, clip_on=False)
 
 
 def duration_axis(ax, lo=40, hi=2300):

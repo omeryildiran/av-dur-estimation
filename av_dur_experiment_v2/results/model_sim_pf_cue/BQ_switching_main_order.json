@@ -1,0 +1,26 @@
+{
+  "participant": "BQ",
+  "model": "switching",
+  "analysis": "main_order",
+  "variant": "cue",
+  "fingerprint": "10491a1caf14",
+  "n_sim": 1000,
+  "seed": 0,
+  "method": "designed",
+  "centre_at_bound": [
+    "mu[18]"
+  ],
+  "settings": {
+    "lapse_max": 0.1,
+    "mu_bounds": [
+      -2.0,
+      2.0
+    ],
+    "sigma_bounds": [
+      0.01,
+      5.0
+    ],
+    "min_rt_s": 0.0
+  },
+  "fitted": "2026-12-19T02:32:04"
+}

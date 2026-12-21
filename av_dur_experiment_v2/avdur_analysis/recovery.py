@@ -166,7 +166,7 @@ def fig_parameter_recovery(save=True):
             ax.set_ylabel("recovered", fontsize=10)
             ax.tick_params(labelsize=9)
         axes[i, 0].annotate(St.MODEL_STYLE[m]["label"], xy=(-0.55, 0.5), xycoords="axes fraction", rotation=90,
-                            va="center", ha="center", fontsize=13, fontweight="bold")
+                            va="center", ha="center", fontsize=13)
     n = t.groupby("model").seed.nunique().to_dict()
     fig.suptitle("Parameter recovery (" + ", ".join(f"{St.MODEL_STYLE[m]['label']}: N = {n[m]}" for m in models) + ")",
                  y=1.01, fontsize=14)

@@ -45,10 +45,38 @@ UNIMODAL_TASKS = ("unimodal_auditory", "unimodal_visual")
 MAIN_PARTS = tuple(S.TASKS["main"]["blocks"])
 
 
+EXCLUDED = {"YL": "data too noisy (excluded 4 Dec 2026)"}
+
+
 def participants(root=DATA):
-    """v2 participants in the order they were registered."""
+    """v2 participants in the order they were registered, without EXCLUDED."""
     registry = json.loads((Path(root) / "participants.json").read_text())
-    return sorted(registry, key=registry.get)
+    return sorted((p for p in registry if p not in EXCLUDED), key=registry.get)
+
+
+ANALYSE_PARTIAL = True    # 17 Dec 2026 (user): partial participants (both single-cue blocks, >= 1 main part) analysed too
+
+
+def analysed_participants(root=DATA):
+    """The participants the analyses use, in registration order: complete ones, and with ANALYSE_PARTIAL also those
+    with both single-cue blocks and at least one main part (their fits are saved as "partial" and redone when more
+    data come in)."""
+    def ok(p):
+        s = status(p, root)
+        return s["complete"] or (ANALYSE_PARTIAL and s["auditory"] and s["visual"] and bool(s["main_parts"]))
+    return [p for p in participants(root) if ok(p)]
+
+
+def label(pid, root=DATA):
+    """Participant label for figures: "RC (2/3 parts)" for a partial participant, else the code."""
+    s = status(pid, root)
+    return pid if s["complete"] else f"{pid} ({len(s['main_parts'])}/{len(MAIN_PARTS)} parts)"
+
+
+def complete_participants(root=DATA):
+    """Participants with both unimodal blocks and every main part, in registration order. The model and
+    order-model analyses use only these (a partial participant joins once the last session is in)."""
+    return [p for p in participants(root) if status(p, root)["complete"]]
 
 
 def status(pid, root=DATA):
@@ -104,10 +132,15 @@ def _annotate(d, task):
 
 def load(pid, task, root=DATA, cleaned=True):
     """Trials of every completed session of `task` (all main parts pooled; column `block` names the part).
+    A unimodal task run more than once (completed each time) uses only the LATEST session: LN repeated the
+    auditory block (4 Nov QUEST+, 1 Dec staircases) and was much less noisy the second time, so the sessions are
+    not pooled (decided 3 Dec 2026).
     Returns (trials, removal counts); empty trials if the participant has no such session."""
     d = storage.load_trials(task, pid, root)
     if d.empty:
         return d, dict(trials=0, unanswered=0, glitch=0, fast=0, kept=0)
+    if task in UNIMODAL_TASKS and "session_file" in d and d["session_file"].nunique() > 1:
+        d = d[d["session_file"] == max(d["session_file"], key=lambda f: Path(f).name)].copy()
     if cleaned:
         d, counts = clean(d)
     else:

@@ -1,8 +1,9 @@
-% All v2 analysis figures in one PDF, with notation, formulas and a caption for every figure.
+% The v2 results in one short PDF: summary, notation, the data and model-free results, the models, and how well the
+% models reproduce the data. Compacted on 6 Dec 2026 (the earlier long version, with every figure, is in git history).
 % Build (from this folder): latexmk -pdf overview_report.tex
 % Figures are read from results/figures/ as they are now: run the notebooks (or the figure functions) first.
-% The numbers in "What stands out" were written by hand on 23 Nov 2026 (model_figures.weight_table()); update them
-% when the data change.
+% Numbers in the summary and the model sections were written by hand on 4-6 Dec 2026, updated for DT on 10 Dec 2026, RC and NC (partial) added 17 Dec (order_models_cue.table(),
+% model_figures.weight_table(), order_models.simulated_summary()); update them when the data change.
 \documentclass[10pt,a4paper]{article}
 \usepackage[margin=1.7cm]{geometry}
 \usepackage{lmodern}
@@ -18,6 +19,7 @@
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{5pt}
 \graphicspath{{../../results/figures/}}
+\setcounter{tocdepth}{1}
 
 % \fig[height as a fraction of the text height]{file}{caption}
 \newcommand{\fig}[3][0.55]{%
@@ -25,358 +27,283 @@
   \includegraphics[width=\textwidth,height=#1\textheight,keepaspectratio]{#2}
   \caption{#3 \hfill{\scriptsize\texttt{\detokenize{#2}}}}
   \end{figure}}
+% \algobox{title}{steps}: a framed step-by-step procedure
+\newcommand{\algobox}[2]{\par\smallskip\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+  \textbf{#1}\par\smallskip #2}}\par\smallskip}
 \newcommand{\tf}{\mathrm{TF}}
 \newcommand{\ts}{\mathrm{TS}}
 
-\title{Audiovisual duration, v2 experiment: all figures\\[2pt]
-\large notation, formulas and captions}
-\date{23 November 2026}
+\title{Audiovisual duration, v2 experiment: results overview}
+\date{19 December 2026}
 \author{}
 
 \begin{document}
 \maketitle
-\vspace{-3em}
+\vspace{-3.2em}
 \tableofcontents
 
-\section*{Data at a glance}
-Complete participants (both unimodal blocks and all three parts of the main experiment): \textbf{MZ, KJ, BQ, EK}.
-Unimodal blocks: about 160 trials per condition (auditory low noise, auditory high noise, visual).
-Main experiment: about 2020 trials each, 18 conditions (2 noise levels $\times$ 9 conflicts), about 112 trials per
-condition, in three sessions. LN, OY and YL (partial) ran only the auditory unimodal blocks.
-Cleaning (\texttt{data.py}): warm-up trials, unanswered trials, trials with a dropped frame or a misaligned first frame,
-and sessions stopped part-way are removed.
+% ─────────────────────────────────────────────────────────────────────────────
+\section*{Summary}
+\textbf{Data.} Seven complete participants (LN, MZ, KJ, BQ, EK, HH, DT) and two partial ones analysed the same way, RC
+(main parts 1--2, about 75 trials per main condition) and NC (part 1, about 37), each fitted separately. Single-cue blocks: about
+160 trials per condition (auditory at low and high noise, visual). Main experiment: about 2020 trials each, 18
+conditions (2 auditory noise levels $\times$ 9 conflicts), about 112 trials per condition, in three sessions. YL is
+excluded (data too noisy); OY (auditory block only) is not analysed. RC is the noisiest participant so far (single-cue
+$\sigma$ 0.45--0.66). Cleaning (\texttt{data.py}): warm-up and unanswered
+trials, trials with a dropped or misaligned frame, and sessions stopped part-way are removed.
+
+\textbf{What stands out.}
+\begin{itemize}\itemsep1pt
+\item Vision gains influence when auditory noise rises: visual weight $-0.01$ to $0.19$ at low noise, $0.14$ to $0.48$
+      at high noise, and within each participant the two 95\% intervals do not overlap, except NC's (one part; Figure~\ref{fig:summary}A).
+\item Vision gets less weight than its reliability warrants (clearly in most participants), and no one is reliably
+      more precise with both cues: bimodal $\sigma$ over the better single cue is above 1 except EK low (0.93) and MZ high
+      (0.95), whose intervals include 1, while optimal integration predicts 0.77--0.96 (Figure~\ref{fig:summary}C).
+\item Presentation order is the largest effect: $\sigma$ is lower with the test second in 126 of 162 main conditions
+      (median 46\% lower; per participant 18--66\%, except HH, 6\%). Building order into the models improves every
+      participant's fit, by 48--49 (NC, DT) to 568 AIC points.
+\item Forced fusion is never the best model: causal inference beats it in eight of nine participants and
+      equals it in DT (summed $\Delta$AIC $-118$, 95\% interval $-164$ to $-68$), switching in eight ($-197$, $-311$ to
+      $-79$). Switching is best for LN, EK, KJ, DT, RC and NC, causal inference for MZ and BQ, and weakly for HH
+      (Figure~\ref{fig:aic}).
+\item The design tells the models apart: 142 of 150 synthetic datasets are recovered by AIC (Figure~\ref{fig:recovery}).
+\item Predicted against measured PSEs (Figure~\ref{fig:conflict}): the data fall inside the model's 95\% range in 150
+      of 162 conditions for switching, 134 for fusion and 132 for causal inference (about 154 expected if a model were
+      right); for $\sigma$ all three are close (149--152).
+\end{itemize}
+
+\textbf{Not settled.}
+\begin{itemize}\itemsep1pt
+\item Switching against causal inference differs between participants, and for MZ and HH the answer depends on how
+      order is modelled (Table~\ref{tab:unifixed}). HH is close to fusion (causal inference 5 AIC better, $p_c$ at 1).
+\item For BQ and HH (and less so DT) the order effect in bimodal trials differs from the single-cue blocks.
+\item RC and NC are partial: their fits will change when their remaining parts are in. NC's causal-inference fit is the
+      first with a common-cause prior clearly below 1 ($p_c = 0.42$), though switching still fits NC better.
+\item Positive and negative conflicts differ: at high noise the PSE follows vision much less (in several participants
+      not at all) when vision is longer than audition. The models predict a weaker shift there too, but not one that stops
+      or reverses (test first: KJ, HH, DT).
+\item Single conditions are noisy (about 112 trials, about 57 per order; $\sigma$ intervals span a factor about 1.6 either way, per order about 2 up and 2--3 down), so patterns
+      of $\sigma$ against conflict cannot be read from single points. The model comparison uses all trials.
+\end{itemize}
 
 % ─────────────────────────────────────────────────────────────────────────────
 \section{Notation}
 All durations are in seconds and all model quantities in log seconds.
 
-\begin{center}\small
-\begin{tabular}{@{}ll@{}}
+\begin{center}\footnotesize
+\begin{tabular}{@{}ll@{\quad}ll@{}}
 \toprule
-Symbol & Meaning \\
+Symbol & Meaning & Symbol & Meaning \\
 \midrule
-$t$ & test duration (auditory and visual equal; no conflict in the test interval) \\
-$S_A = 0.5$ & auditory standard \\
-$c$ & conflict, $c = S_V - S_A \in \{0, \pm 83, \pm 167, \pm 250, \pm 450\}$ ms \\
-$S_V = S_A + c$ & visual standard \\
-$\Delta = \log(S_V / S_A)$ & conflict in log units \\
-$x = \log(t / S_A)$ & stimulus axis of the psychometric functions \\
-low, high & auditory background noise 0.1 and 1.0 \\
-TF, TS & presentation order: test first, test second \\
-\midrule
-$\mu,\ \sigma,\ \lambda$ & psychometric location, comparison sigma (2IFC) and lapse rate \\
-PSE, JND, shift & point of subjective equality, just-noticeable difference, PSE $-$ 500 ms \\
-$\sigma_\text{single} = \sigma/\sqrt2$ & noise of one interval \\
-\midrule
-$m_A,\ m_V$ & auditory and visual measurement of one interval \\
-$\sigma_A^\text{low},\ \sigma_A^\text{high},\ \sigma_V$ & single-interval sensory noise of the models \\
-$[a, b] = [\log 0.05, \log 2]$ & boxcar prior on log duration (shortest and longest test) \\
-$\hat s$ & the observer's estimate of one interval (posterior mean) \\
-$w_A,\ w_V$ & cue weights ($w_A + w_V = 1$) \\
-$p_c$ & causal inference: prior probability of a common cause \\
-$\pi$ & causal inference: posterior probability of a common cause \\
-$p_s^\text{low},\ p_s^\text{high}$ & switching: probability of using vision, per noise level \\
-\midrule
-$g,\ r$ & order models: weight of the first interval's own estimate and remembered reference \\
-$g_A, r_A, g_V, r_V$ & the same for each cue (cue-contraction variant) \\
-$k,\ \ln L$ & number of free parameters and maximised log likelihood \\
+$t$ & test duration (auditory = visual) & $m_A,\ m_V$ & auditory and visual measurement of one interval \\
+$S_A = 0.5$ & auditory standard & $\sigma_A^\text{low},\ \sigma_A^\text{high},\ \sigma_V$ & single-interval sensory noise \\
+$c = S_V - S_A$ & conflict, 0 to $\pm450$ ms & $[a,b] = [\log 0.05, \log 2]$ & range of the boxcar prior \\
+$\Delta = \log(S_V/S_A)$ & conflict in log units & $\hat s$ & estimate of one interval (posterior mean) \\
+$x = \log(t/S_A)$ & stimulus axis & $w_A,\ w_V$ & cue weights, $w_A + w_V = 1$ \\
+TF, TS & test first, test second & $p_c,\ \pi$ & prior and posterior probability of a common cause \\
+$\mu,\ \sigma,\ \lambda$ & psychometric location, sigma, lapse & $p_s^\text{low},\ p_s^\text{high}$ & switching: probability of using vision \\
+PSE, shift & $500e^{\mu}$ ms; PSE $-$ 500 ms & $g_A, b_A,\ g_V, b_V$ & order: contraction, first-interval bias \\
 \bottomrule
 \end{tabular}
 \end{center}
-
-Colours used throughout: red = low auditory noise, blue = high auditory noise, black = visual.
-Models: forced fusion green dashed (squares), causal inference purple solid (circles), cue switching dark dotted
-(triangles).
+Colours: red = low auditory noise, blue = high auditory noise, black = visual. Models: forced fusion green dashed,
+causal inference purple solid, cue switching dark dotted.
 
 % ─────────────────────────────────────────────────────────────────────────────
-\section{Formulas}
+\section{Data and model-free results}
+Every condition is fitted with a lognormal psychometric function,
+\begin{equation}
+P(\text{test longer}) = \frac{\lambda}{2} + (1-\lambda)\,\Phi\!\left(\frac{x-\mu}{\sigma}\right),\qquad
+\text{PSE} = 500\,e^{\mu}\ \text{ms},\qquad \text{Weber} = e^{z_{75}\sigma}-1,
+\end{equation}
+with one lapse rate per lapse group (single cue: auditory blocks, visual block; main experiment: per noise level).
+Error bars: parametric bootstrap (answers redrawn from the fitted curves at the tested levels and refitted),
+percentile 95\% intervals.
 
-\subsection{Psychometric functions (model-free)}
-Every condition is fitted with a lognormal psychometric function:
-\begin{equation}
-P(\text{test longer}) = \frac{\lambda}{2} + (1-\lambda)\,\Phi\!\left(\frac{x-\mu}{\sigma}\right),\qquad x = \log\frac{t}{S_A}.
-\end{equation}
-Conditions in one lapse group share $\lambda$ (unimodal: one for the auditory blocks, one for the visual block; main:
-one per noise level). Derived quantities:
-\begin{equation}
-\text{PSE} = 500\,e^{\mu}\ \text{ms},\qquad \text{shift} = \text{PSE} - 500,\qquad
-\text{JND} = \text{PSE}\,(e^{z_{75}\sigma}-1),\qquad \text{Weber} = e^{z_{75}\sigma}-1 .
-\end{equation}
-Error bars: parametric bootstrap (answers redrawn from the fitted curves at the tested levels, refitted),
-percentile 95\% intervals. Group figures: mean $\pm$ SEM over participants.
-Order and session analyses fit every condition separately on the TF and TS trials, or per session.
+\fig[0.3]{raw/fig1_unimodal_all.pdf}{Single-cue blocks, one panel per participant: proportion ``test longer'' and the
+fitted psychometric functions, audition at low noise (red), audition at high noise (blue), vision (black).}
 
-\subsection{Model-free summaries}
-Reliability-optimal combination of the two unimodal sigmas:
-\begin{equation}
-\sigma_{AV}^\text{opt} = \frac{\sigma_A\sigma_V}{\sqrt{\sigma_A^2+\sigma_V^2}},\qquad
-w_V^\text{opt} = \frac{\sigma_A^2}{\sigma_A^2+\sigma_V^2}.
-\end{equation}
-If the standard is perceived at $w_A\log S_A + w_V\log S_V$, its PSE is exactly that, so
-\begin{equation}
-\mu(\Delta) = w_V\,\Delta + \text{const},
-\end{equation}
-and the observed visual weight $w_V$ is the slope of $\mu$ against $\Delta$ over the conflicts
-(0: audition only; 1: full visual capture). Fitting the slope over small conflicts ($|c|\le167$ ms) and large ones
-($|c|\ge250$ ms) separately shows whether the visual influence levels off for large conflicts.
+\fig[0.21]{raw/fig1_unimodal_group_weber.pdf}{Single-cue blocks, group: average psychometric functions (left) and
+Weber fraction per block (right; participants as small dots, mean $\pm$ SEM).}
 
-\subsection{Observer models}
-Each interval gives $m_A \sim N(\log S_A, \sigma_A)$ and, in the main experiment, $m_V \sim N(\log S_V,\sigma_V)$,
-with $\sigma_A$ set by the noise level. With the boxcar prior on $[a,b]$ the estimate from a measurement $m$ with
-noise $\sigma$ is the truncated-normal mean
+\fig[0.52]{raw/fig2_bimodal_all.pdf}{Main experiment: data and psychometric function for each of the nine conflicts
+(shade: conflict), low and high auditory noise for each participant. If vision pulls the auditory estimate, the
+curves spread apart with the conflict; the spread is larger at high noise.}
+
+\textbf{Model-free summaries.} If the standard is perceived at $w_A\log S_A + w_V\log S_V$, its PSE is exactly that,
+so $\mu(\Delta) = w_V\Delta + \text{const}$: the visual weight $w_V$ is the slope of $\mu$ against $\Delta$ over the
+nine conflicts (0: audition only, 1: full visual capture). Reliability-optimal combination of the single-cue sigmas:
 \begin{equation}
-\hat s(m;\sigma) = m + \sigma\,\frac{\phi(\alpha)-\phi(\beta)}{\Phi(\beta)-\Phi(\alpha)},\qquad
-\alpha = \frac{a-m}{\sigma},\ \beta = \frac{b-m}{\sigma}.
+w_V^\text{opt} = \frac{\sigma_A^2}{\sigma_A^2+\sigma_V^2},\qquad
+\sigma_{AV}^\text{opt} = \frac{\sigma_A\sigma_V}{\sqrt{\sigma_A^2+\sigma_V^2}}.
 \end{equation}
-The answer is ``test longer'' if $\hat s_\text{test} > \hat s_\text{std}$, with a lapse:
+
+\fig[0.27]{models/fig8_weight_summary.pdf}{\label{fig:summary}Model-free summaries (each pools the nine conflicts of a
+noise level). \textbf{A}: visual weight at low (red) and high (blue) noise, filled; optimal weight, open diamonds.
+\textbf{B}: high noise, weight from small ($|c|\le167$ ms, filled) and large conflicts ($|c|\ge250$ ms, open); smaller
+for large conflicts = the visual influence levels off. \textbf{C}: bimodal $\sigma$ divided by the better single-cue
+$\sigma$ (above 1: less precise with both cues) and the optimal prediction (open diamonds). Bootstrap 95\% intervals.}
+
+\textbf{Presentation order.} Each condition fitted separately on the test-first and the test-second trials.
+
+\fig[0.23]{raw/fig5_order_unimodal_group.pdf}{Single-cue blocks, group: PSE shift and $\sigma$ (log axis) with the
+test first (filled) and second (open). Estimates with the PSE outside the tested range or at a bound are left out of
+the means.}
+
+\fig[0.25]{raw/fig5_order_bimodal_group.pdf}{Main experiment, group: PSE shift and $\sigma$ against conflict, test first
+(filled, solid) and second (open, dashed). Grey diagonal: full visual capture. With the test second, $\sigma$ is lower
+and the conflict effect smaller.}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Observer models}
+\textbf{Measurements and estimates.} Each interval gives $m_A \sim N(\log S_A, \sigma_A)$ and, in the main experiment,
+$m_V \sim N(\log S_V,\sigma_V)$, with $\sigma_A$ set by the noise level. With the boxcar prior, an estimate from a
+measurement $m$ with noise $\sigma$ is the truncated-normal mean
 \begin{equation}
+\hat s(m;\sigma) = m + \sigma\,\frac{\phi(\alpha)-\phi(\beta)}{\Phi(\beta)-\Phi(\alpha)},\quad
+\alpha = \frac{a-m}{\sigma},\ \beta = \frac{b-m}{\sigma};\qquad
 P(\text{test longer}) = \frac{\lambda}{2} + (1-\lambda)\,P(\hat s_\text{test} > \hat s_\text{std}).
 \end{equation}
-Unimodal blocks (every model): $P = \lambda/2 + (1-\lambda)\,\Phi\big(\log(t/S)/(\sqrt2\,\sigma)\big)$.
 
-\textbf{Forced fusion.}
-$m_{AV} = w_A m_A + w_V m_V$, $w_V = \sigma_A^2/(\sigma_A^2+\sigma_V^2)$,
-$\sigma_{AV} = \sigma_A\sigma_V/\sqrt{\sigma_A^2+\sigma_V^2}$, $\hat s = \hat s(m_{AV};\sigma_{AV})$. Exactly:
+\textbf{Forced fusion:} $m_{AV} = w_A m_A + w_V m_V$ with the optimal weights, $\hat s = \hat s(m_{AV};\sigma_{AV})$.
+\textbf{Cue switching:} in each interval independently, $\hat s = \hat s(m_V;\sigma_V)$ with probability $p_s$ (per
+noise level), otherwise $\hat s(m_A;\sigma_A)$. \textbf{Causal inference} (model averaging, K\"ording et al.\ 2007):
 \begin{equation}
-P(\hat s_\text{test} > \hat s_\text{std}) = \Phi\!\left(\frac{\log t - w_A\log S_A - w_V\log S_V}{\sqrt2\,\sigma_{AV}}\right).
+\hat s = \pi\,\hat s(m_{AV};\sigma_{AV}) + (1-\pi)\,\hat s(m_A;\sigma_A),\qquad
+\pi = \frac{p_c L_1}{p_c L_1 + (1-p_c)L_2},
 \end{equation}
+with $L_1 = \int N(m_A; s,\sigma_A)N(m_V; s,\sigma_V)\,ds/(b-a)$ and $L_2 = \int N(m_A; s,\sigma_A)\,ds\int N(m_V;
+s,\sigma_V)\,ds/(b-a)^2$ over the prior's range; one $p_c$ for both noise levels. For the complete participants the fits put
+$p_c$ at 0.97 (BQ) or practically 1, and the posterior $\pi$ for the standard stays at that prior except at $-450$ ms,
+where it drops to 0.34--0.93: fusion that gives up only at the largest conflict. For the partial RC and NC $p_c$ is
+0.62 and 0.42, and $\pi$ falls with the conflict on both sides (NC: to 0 at $-450$ ms, to 0.2--0.4 at $+450$ ms).
 
-\textbf{Cue switching.}
-In each interval independently, $\hat s = \hat s(m_V;\sigma_V)$ with probability $p_s$ (per noise level), otherwise
-$\hat s = \hat s(m_A;\sigma_A)$.
-
-\textbf{Causal inference} (model averaging, K\"ording et al.\ 2007, with the boxcar prior):
-\begin{gather}
-\pi = \frac{p_c L_1}{p_c L_1 + (1-p_c)L_2},\qquad
-L_1 = \frac{1}{b-a}\int_a^b N(m_A; s,\sigma_A)\,N(m_V; s,\sigma_V)\,ds,\\
-L_2 = \frac{1}{(b-a)^2}\int_a^b N(m_A; s,\sigma_A)\,ds\int_a^b N(m_V; s,\sigma_V)\,ds,\\
-\hat s = \pi\,\hat s(m_{AV};\sigma_{AV}) + (1-\pi)\,\hat s(m_A;\sigma_A).
-\end{gather}
-One $p_c$ for both noise levels. All probabilities are computed exactly or by quadrature (no Monte Carlo).
-
-\subsection{Fitting and model comparison}
-Joint maximum-likelihood fit of the unimodal blocks and the main experiment (binomial over every cell: block, noise,
-conflict, test level). Parameters: $\lambda, \sigma_A^\text{low}, \sigma_A^\text{high}, \sigma_V$ (fusion, $k=4$);
-$+\,p_c$ (causal inference, $k=5$); $+\,p_s^\text{low}, p_s^\text{high}$ (switching, $k=6$).
+\textbf{Presentation order (contraction of each cue).}\label{sec:order} In the first interval of a trial, each cue's
+measurement is pulled toward the standard and shifted by a first-interval bias before the estimate is formed (the
+internal-reference idea of Dyjas, Bausenhart \& Ulrich 2012 applied to each cue, plus a time-order error); the second
+interval is used as it is:
 \begin{equation}
-\text{AIC} = 2k - 2\ln L,\qquad \Delta\text{AIC} = \text{AIC}_\text{model} - \text{AIC}_\text{fusion}\quad(\text{negative: better than fusion}).
+m_A' = g_A m_A + (1-g_A)\log 0.5 + b_A,\qquad m_V' = g_V m_V + (1-g_V)\log 0.5 + b_V .
 \end{equation}
-Summed $\Delta$AIC over participants; 95\% interval from resampling participants.
-Model predictions of PSE and $\sigma$: the model's expected answers at the tested cells (same trial counts, lapse
-included) fitted with the same psychometric function as the data.
+In a single-cue block this gives $\sigma_\ts/\sigma_\tf = g$ and, with no other bias, PSE $= 500e^{b}$ ms with the test
+second and $500e^{-b/g}$ ms with the test first; in the main experiment the order effect follows from each model's
+combination rule. This per-cue form fits 73--89 AIC better (summed) than one contraction of the whole interval
+estimate, and dropping $b$ costs 30--252 AIC in DT, RC and NC (refitted), 66--508 in an earlier run of the others.
 
-\subsection{Order-aware models (exploratory)}
-\textbf{Contraction of the interval estimate} (internal-reference model, Dyjas, Bausenhart \& Ulrich 2012). The
-first interval's estimate is pulled toward a remembered reference before the comparison; the second is used as it is:
-\begin{equation}
-\hat s_1' = g\,\hat s_1 + (1-g)\,r .
-\end{equation}
-One $g$ and $r$ for every block ($k+2$). Away from the prior's edges, with $\sigma$ the comparison sigma without
-order and $\mu_0$ the PSE without order:
-\begin{align}
-\text{TF (test contracted):}&\quad \sigma_\tf = \sigma\sqrt{(1+g^{-2})/2},&
-\mu_\tf &= \frac{\mu_0 + (1-g)(\log S_A - r)}{g},\\
-\text{TS (standard contracted):}&\quad \sigma_\ts = \sigma\sqrt{(1+g^{2})/2},&
-\mu_\ts &= g\,\mu_0 + (1-g)(r - \log S_A),
-\end{align}
-so $\sigma_\ts/\sigma_\tf = g$ in every block, and a conflict moves the PSE $1/g$ times as far with the test first
-and $g$ times as far with the test second.
+\algobox{Fitting and comparing the models}{%
+\begin{enumerate}\itemsep1pt
+\item For one participant and model, compute $P(\text{test longer})$ for every cell (block, noise level, conflict,
+      test duration, order) from the parameters, exactly or by quadrature (no Monte Carlo).
+\item Maximise the binomial log likelihood $\ln L$ of all single-cue and main trials together (BADS, six starts).
+      Parameters: $\lambda, \sigma_A^\text{low}, \sigma_A^\text{high}, \sigma_V, g_A, b_A, g_V, b_V$ (fusion, $k=8$),
+      $+\,p_c$ (causal inference, $k=9$) or $+\,p_s^\text{low}, p_s^\text{high}$ (switching, $k=10$).
+\item $\text{AIC} = 2k - 2\ln L$; $\Delta\text{AIC} = \text{AIC}_\text{model}-\text{AIC}_\text{fusion}$ (negative: better
+      than fusion); summed over participants, 95\% interval from resampling participants.
+\end{enumerate}}
 
-\textbf{Contraction of each cue} (variant, 23 Nov). In the first interval each measurement is contracted toward its
-own reference before the estimate is formed:
-\begin{equation}
-m_A' = g_A m_A + (1-g_A)\,r_A,\qquad m_V' = g_V m_V + (1-g_V)\,r_V,
-\end{equation}
-so $m'\sim N\big(g\mu + (1-g)r,\ g\sigma\big)$. The observer forms the estimate with the sensory sigmas as before
-(it does not know about the contraction) and applies its combination rule ($k+4$). The unimodal blocks get separate
-order effects for audition and vision; in the main blocks the order effect follows from the combination rule.
-Both models give back the models without order at $g=1$. Unimodal order effects in the figures:
-PSE ratio $= e^{\mu_\tf-\mu_\ts}$, $\sigma$ ratio $= \sigma_\ts/\sigma_\tf$ (1 = no order effect).
+The data's PSE and $\sigma$ come from psychometric fits, so each model's PSE and $\sigma$ (Section~\ref{sec:vsdata}) are made the same way:
 
-\subsection{Recovery}
-Synthetic datasets with the cells and trial counts of a randomly chosen complete participant; parameters drawn from
-group distributions of the real fits (wider than the fitted participants). Parameter recovery: fitted with the
-generating model. Model recovery: fitted with every model, best AIC (or BIC) wins. Models without order only.
+\algobox{Predicting PSE and $\sigma$ from a model}{%
+\begin{enumerate}\itemsep1pt
+\item Take the participant's fitted parameters for the model.
+\item Run the main experiment as designed with the model as the observer: in every condition the same two staircases
+      (2D1U from 50 ms, 1D3U from 950 ms; 3 parts of 17 trials, the step reset at each part), the same balance of
+      test-first and test-second trials in a fresh random order, and the easy trials (50 and 2000 ms) dealt over the
+      conditions afresh. Each answer is drawn from the model's $P(\text{test longer})$ at that trial's test duration
+      and order, and the staircase moves on it. (Single-cue blocks: the participant's own trials.)
+\item Fit the simulated answers with the same psychometric function and lapse groups as the data, with the orders
+      pooled and separately per order.
+\item Repeat 1000 times.
+\item Plot the median (line) and the 95\% range (band) of the PSE shift and $\sigma$: how far an experiment like this
+      one would scatter if the model were true (trials and staircase placement at the fitted parameters, not
+      uncertainty in the parameters).
+\end{enumerate}}
+Why not the model's own curve? With the orders pooled it mixes a flat test-first and a steep test-second curve, and at
+the largest conflicts the switching curve has two steps (a flat stretch at the probability of using the flash), so
+it is not one S-shape: its PSE and $\sigma$ are only defined through the same fit. Simulating at the participant's real
+test durations made the lines bump between conflicts (they depend on where the staircases happened to put the trials);
+a dense grid of test durations with huge trial numbers gives smooth lines but no meaningful band, and differs by up to
+about 90 ms from what this experiment would measure.
 
-% ─────────────────────────────────────────────────────────────────────────────
-\section{What stands out (23 Nov 2026)}
-\textbf{Clear in every or nearly every participant} (from pooled summaries, Figure~\ref{fig:summary}):
-\begin{itemize}\itemsep1pt
-\item Vision gains influence when auditory noise rises: visual weight $-0.01$ to $0.09$ at low noise,
-      $0.14$ to $0.48$ at high noise; the intervals do not overlap for any participant.
-\item Vision gets less weight than its reliability warrants: clearly in KJ, BQ (low noise) and EK; borderline in
-      MZ and BQ at high noise; MZ at low noise matches optimal.
-\item No participant gains precision from the second cue. Bimodal $\sigma$ is clearly worse than the better single
-      cue in MZ (low noise), KJ (high) and BQ (both); elsewhere it is about equal. This is why forced fusion loses
-      for everyone.
-\item A large presentation-order effect: $\sigma$ is 35--80\% lower with the test second in nearly every
-      condition.
-\item The design separates the three models: 46--49 of 50 synthetic datasets recovered correctly per model.
-\end{itemize}
-\textbf{Not settled:}
-\begin{itemize}\itemsep1pt
-\item $\sigma$ against conflict: one condition has about 112 trials, and its $\sigma$ has a 95\% interval of
-      roughly a factor 1.5--2 either way. No pattern can be read from single points.
-\item Visual influence levelling off for large conflicts: MZ and EK at high noise only.
-\item Switching against causal inference: differs between participants and depends on the order model.
-\item Order effects by modality differ between participants.
-\end{itemize}
+\fig[0.25]{order_models/fig_aic_heatmap_cue.pdf}{\label{fig:aic}$\Delta$AIC against forced fusion per participant and
+summed. Negative (red): better than fusion.}
 
-\fig[0.3]{models/fig8_weight_summary.pdf}{\label{fig:summary}Model-free summaries that pool the nine conflicts of a
-noise level, so they are much less noisy than single conditions. \textbf{A}: visual weight $w_V$ (slope of $\mu$
-against $\Delta$) at low (red) and high (blue) auditory noise, filled; reliability-optimal weight from the unimodal
-sigmas, open diamonds. \textbf{B}: high noise only, $w_V$ from small conflicts ($|c|\le167$ ms, filled) and large
-ones ($|c|\ge250$ ms, open); a smaller weight for large conflicts means the visual influence levels off.
-\textbf{C}: bimodal $\sigma$ (mean over conflicts) divided by the better unimodal $\sigma$ (filled; above 1 = less
-precise with both cues than with the better one alone) and the optimal prediction (open diamonds). Bootstrap 95\%
-intervals.}
+\fig[0.17]{order_models/fig_fit_summary_cue.pdf}{\textbf{A}: gain from the order terms (AIC with order minus without).
+\textbf{B, C}: contraction weights $g_A$, $g_V$ (1 = no order effect). \textbf{D}: first-interval biases $b_A$
+(filled) and $b_V$ (open) as $100(e^{b}-1)$\%: how much longer (positive) the first interval seems.}
 
-% ─────────────────────────────────────────────────────────────────────────────
-\clearpage
-\section{Raw data}
+\textbf{Robustness: order from the single-cue blocks.} With $g_A, b_A, g_V, b_V$ fitted to the single-cue blocks alone
+and held fixed (Table~\ref{tab:unifixed}), fusion is still never best; LN, KJ, EK, DT, RC and NC stay with switching and
+BQ with causal inference, while MZ and HH (close calls) move to switching. The cost of fixing order ($-\ln L$, fixed minus
+joint) is small where order acts alike in both kinds of trial: EK, RC, NC 3--10, KJ 3--14, LN and MZ 16--27, DT
+29--36, BQ and HH 58--96 (their order effect in bimodal trials differs). The main fits keep order fitted to all trials.
 
-\fig[0.5]{raw/fig1_unimodal_all.pdf}{Unimodal blocks, one panel per participant: proportion ``test longer'' against
-test duration (log axis) with the fitted psychometric functions, for audition at low noise (red), audition at high
-noise (blue) and vision (black). LN, OY and YL have no visual block.}
-
-\fig[0.3]{raw/fig1_unimodal_group_weber.pdf}{Unimodal blocks, group. Left: psychometric functions averaged over
-participants with pooled data. Right: Weber fraction $e^{z_{75}\sigma}-1$ per block (mean $\pm$ SEM).}
-
-\fig[0.8]{raw/fig2_bimodal_all.pdf}{Main experiment, one row per participant, columns low and high auditory noise:
-data and psychometric function for each of the nine conflicts (shade and legend: conflict). If vision pulls the
-auditory estimate, the curves spread apart with the conflict; the spread is larger at high noise.}
-
-\fig[0.3]{raw/fig2_bimodal_group.pdf}{Main experiment, group: psychometric functions per conflict averaged over
-participants, low and high auditory noise.}
-
-\fig[0.8]{raw/fig3_conflict_all_standard_pf.pdf}{PSE shift (PSE $-$ 500 ms) and psychometric $\sigma$ against
-conflict, by noise level, one row per participant. Bootstrap 95\% intervals. Dotted lines: unimodal $\sigma$ (auditory
-at that noise level in colour, visual in black).}
-
-\fig[0.3]{raw/fig3_conflict_group_standard_pf.pdf}{The same for the group (mean $\pm$ SEM over participants).}
+\begin{table}[H]\centering\small
+\caption{\label{tab:unifixed}Order fitted to all trials (joint, the main fits) against order fixed from the single-cue
+blocks: $\Delta$AIC against fusion, and the cost of fixing order ($-\ln L$ fixed minus joint) per model.}
+\begin{tabular}{l rr l rr l rrr}
+\toprule
+ & \multicolumn{3}{c}{Joint} & \multicolumn{3}{c}{Order from single-cue blocks} & \multicolumn{3}{c}{Cost ($-\ln L$)}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+ & CI & Switch. & Best & CI & Switch. & Best & Fusion & CI & Switch.\\
+\midrule
+LN & $-20.9$ & $-53.9$ & switching & $-22.2$ & $-44.9$ & switching & 18.6 & 17.9 & 23.1\\
+MZ & $-18.9$ & $-1.6$ & causal & $-13.0$ & $-16.4$ & switching & 23.5 & 26.5 & 16.1\\
+KJ & $-3.4$ & $-27.4$ & switching & $-1.6$ & $-5.9$ & switching & 3.4 & 4.3 & 14.2\\
+BQ & $-21.7$ & $-14.8$ & causal & $-52.9$ & $-48.8$ & causal & 74.5 & 58.9 & 57.5\\
+EK & $-15.4$ & $-42.5$ & switching & $-26.0$ & $-48.4$ & switching & 8.9 & 3.6 & 6.0\\
+HH & $-5.3$ & $+15.1$ & causal & $-2.6$ & $-5.9$ & switching & 94.6 & 95.9 & 84.1\\
+DT & $+1.1$ & $-20.6$ & switching & $-5.8$ & $-34.6$ & switching & 35.8 & 32.4 & 28.8\\
+RC (2/3) & $-11.0$ & $-19.4$ & switching & $-12.3$ & $-26.8$ & switching & 6.3 & 5.7 & 2.6\\
+NC (1/3) & $-22.1$ & $-32.2$ & switching & $-28.7$ & $-40.2$ & switching & 9.5 & 6.2 & 5.5\\
+\midrule
+Summed & $-117.7$ & $-197.3$ & & $-165.2$ & $-271.9$ & & 275.1 & 251.4 & 237.8\\
+\bottomrule
+\end{tabular}
+\end{table}
 
 % ─────────────────────────────────────────────────────────────────────────────
-\clearpage
-\section{Presentation order and sessions}
+\section{Models against the data}\label{sec:vsdata}
+Lines and bands: each model's median and 95\% range over 1000 simulated experiments (box in Section~3). The data's
+PSE lies inside the model's 95\% range in 150 of 162 conditions for switching, 134 for fusion and 132 for causal
+inference; $\sigma$ in 149--152 for all three. For the partial RC and NC the simulated experiments have only the parts
+they ran, so their bands are wider.
 
-\fig[0.3]{raw/fig5_order_unimodal_group.pdf}{Presentation order, unimodal blocks, group: PSE shift and $\sigma$ (log
-axis) per block, fitted separately on the test-first trials (filled markers, solid lines) and the test-second trials
-(open, dashed). Estimates with the PSE outside the tested range or a parameter at its bound are left out of the means
-(the title gives how many).}
+\fig[0.78]{order_models/fig_conflict_all_cue.pdf}{\label{fig:conflict}PSE shift and $\sigma$ against conflict per
+participant, test first and second pooled. All panels share one y range: PSE $-400$ to 400\,ms, $\sigma$ 0.1--2.5 on a
+log axis (an estimate beyond a limit is an open triangle at the edge). Points: data (bootstrap 95\%
+intervals); lines and bands: median and 95\% range of 1000 simulated experiments per model.}
 
-\fig[0.45]{raw/fig5_order_unimodal_all.pdf}{The same per participant (bootstrap 95\% intervals).}
+\fig[0.82]{order_models/fig_predictions_shift_ms_all_cue.pdf}{PSE shift per participant (rows), columns noise level
+$\times$ order: the same as Figure~\ref{fig:conflict} with the test-first and test-second trials fitted separately.
+With the test first the curves are flat, so its PSEs are uncertain; a PSE outside the tested 50--2000 ms is not drawn. One y range for all panels, $-600$ to 600\,ms (the order bias adds to the shift).}
 
-\fig[0.35]{raw/fig5_order_bimodal_group.pdf}{Presentation order, main experiment, group: PSE shift and $\sigma$
-against conflict per noise level, test first (filled, solid) and test second (open, dashed). Grey diagonal: full
-visual capture. With the test second, $\sigma$ is lower and the conflict effect smaller.}
+\fig[0.82]{order_models/fig_predictions_sigma_all_cue.pdf}{Psychometric $\sigma$ (log axis) per participant and order.
+$\sigma$ is much lower with the test second, in the data and in every model.}
 
-\fig[0.8]{raw/fig5_order_bimodal_all.pdf}{The same per participant. Very wide intervals (flat test-first curves)
-can run off the panels.}
-
-\fig[0.35]{raw/fig6_sessions_group.pdf}{Sessions, group: PSE shift and $\sigma$ against conflict, fitted separately
-in each part of the main experiment (part 1 open triangles, dotted; part 2 squares, dashed; part 3 circles, solid).}
-
-\fig[0.8]{raw/fig6_sessions_all.pdf}{The same per participant. About 37 trials per condition and part, so single
-estimates are noisy: look for shifts of the whole curve, not single points.}
-
-% ─────────────────────────────────────────────────────────────────────────────
-\clearpage
-\section{Models without order: comparison and predictions}
-
-\fig[0.3]{models/fig1_optimal_integration_matched.pdf}{Observed bimodal $\sigma$ at zero conflict against the
-optimal prediction $\sigma_A\sigma_V/\sqrt{\sigma_A^2+\sigma_V^2}$ from the unimodal blocks, low and high noise.
-Above the diagonal: less precise than optimal. Bootstrap 95\% intervals.}
-
-\fig[0.3]{models/fig2_aic_heatmap.pdf}{$\Delta$AIC against forced fusion per participant and model, and summed over
-participants. Negative (red): better than fusion.}
-
-\fig[0.35]{models/fig3_delta_aic_bars.pdf}{The same as bars, one row per participant.}
-
-\fig[0.3]{models/fig4_group_delta_aic.pdf}{Summed $\Delta$AIC against fusion with a 95\% interval from resampling
-participants.}
-
-\fig[0.35]{models/fig5_pse_models_group.pdf}{Measured PSE shift (points, mean $\pm$ SEM) and model predictions (lines)
-against conflict, low and high noise, group.}
-
-\fig[0.8]{models/fig5_pse_models_all.pdf}{The same per participant (bootstrap 95\% intervals).}
-
-\fig[0.35]{models/fig6_sigma_models_group.pdf}{Measured psychometric $\sigma$ and model predictions against conflict,
-group.}
-
-\fig[0.8]{models/fig6_sigma_models_all.pdf}{The same per participant.}
-
-\fig[0.3]{models/fig7_posterior_common_group.pdf}{Causal-inference fits: posterior probability of a common cause
-$\pi$ (averaged over the measurements of the standard) against conflict, per noise level, group mean $\pm$ SEM.
-Dashed: prior $p_c$.}
-
-\fig[0.45]{models/fig7_posterior_common_all.pdf}{The same per participant.}
+\fig[0.33]{order_models/fig_unimodal_order_effects.pdf}{Single-cue order effects. Rows: PSE ratio (test first / test
+second) and $\sigma$ ratio (second / first), log axes, 1 = no order effect. Black: data (95\% bootstrap interval);
+coloured markers and bars: each model's median and 95\% range from data simulated at the participant's own single-cue
+trials and fitted the same way. The order effects differ by sense (EK auditory only; MZ mainly visual; BQ's PSE moves with order only in vision, its $\sigma$ only in audition); the
+models get their direction in most blocks but not every size (they over-predict BQ's visual PSE ratio, and fusion and
+causal inference predict a visual PSE effect that DT does not show).}
 
 % ─────────────────────────────────────────────────────────────────────────────
-\clearpage
-\section{Order-aware models (memory contraction)}
+\section{Model and parameter recovery}\label{sec:recovery}
+50 synthetic datasets per model, with the cells (test durations, orders, trial
+numbers) of a randomly chosen complete participant and parameters drawn from the spread of the nine real fits (run on
+19 Dec 2026 with BADS, three starts per fit), each fitted with all three
+models: the best AIC is the recovered model, the generating model's own fit gives the parameter recovery.
 
-\fig[0.4]{order_models/fig_fit_summary.pdf}{Contraction of the interval estimate. \textbf{A}: AIC with order minus
-without, per model and participant (negative: contraction helps). \textbf{B}: model comparison with order, $\Delta$AIC
-against fusion per participant and summed (95\% interval from resampling participants). \textbf{C, D}: fitted
-contraction weight $g$ and reference $r$.}
-
-\fig[0.3]{order_models/fig_aic_heatmap_variants.pdf}{$\Delta$AIC against forced fusion of the same kind, per
-participant and summed. \textbf{A}: without order. \textbf{B}: contraction of the interval estimate. \textbf{C}:
-contraction of each cue. A--C share one colour scale (negative, red: better than fusion). \textbf{D}: AIC of
-cue contraction minus interval contraction for the same model (negative: contraction of each cue fits better).}
-
-\fig[0.4]{order_models/fig_unimodal_order_effects.pdf}{Unimodal order effects, data against both order models.
-Columns: participants. Rows: PSE ratio (TF / TS) and $\sigma$ ratio (TS / TF), log axes, 1 = no order effect. Black:
-data with 95\% bootstrap interval. Open markers: contraction of the interval estimate (one $g$, $r$ for all blocks,
-so the same prediction in every block); filled: contraction of each cue.}
-
-\fig[0.45]{order_models/fig_predictions_shift_ms_group.pdf}{PSE shift against conflict, data and models with
-contraction of the interval estimate, group. Rows: noise level; columns: test first, test second. Points: data
-fitted per condition and order (mean $\pm$ SEM); lines: each model's expected answers fitted the same way.}
-
-\fig[0.45]{order_models/fig_predictions_shift_ms_group_cue.pdf}{The same with contraction of each cue.}
-
-\fig[0.8]{order_models/fig_predictions_shift_ms_all.pdf}{PSE shift per participant (rows), columns noise level
-$\times$ order, contraction of the interval estimate. A PSE outside the tested durations is not drawn.}
-
-\fig[0.8]{order_models/fig_predictions_shift_ms_all_cue.pdf}{The same with contraction of each cue.}
-
-\fig[0.8]{order_models/fig_predictions_sigma_all.pdf}{Psychometric $\sigma$ (log axis) per participant, columns noise
-level $\times$ order, contraction of the interval estimate.}
-
-\fig[0.8]{order_models/fig_predictions_sigma_all_cue.pdf}{The same with contraction of each cue.}
-
-% ─────────────────────────────────────────────────────────────────────────────
-\clearpage
-\section{Model and parameter recovery (models without order)}
-
-\fig[0.3]{recovery/fig_model_recovery_aic.pdf}{Model recovery with AIC: proportion (count) of synthetic datasets
-from each generating model (rows) best fitted by each model (columns), 50 datasets per generating model.}
-
-\fig[0.3]{recovery/fig_model_recovery_bic.pdf}{The same with BIC.}
-
-\fig[0.7]{recovery/fig_parameter_recovery.pdf}{Parameter recovery. Rows: generating model; columns: parameters. True
-against recovered value; dashed: identity; grey band: $\pm$5\%; correlation $r$ and RMSE inset. 50 datasets per
-model.}
-
-% ─────────────────────────────────────────────────────────────────────────────
-\clearpage
-\appendix
-\section{Staircases}
-Main experiment: test duration of every staircase trial in order; rows noise level, columns conflict; filled: answered
-``test longer'', open: ``standard longer'', $\times$: reversal; grey lines separate the three parts. Unimodal: auditory
-low noise, auditory high noise, visual. Easy trials are not shown.
-
-\fig[0.42]{raw/fig4_staircases_MZ_main.pdf}{Staircases, MZ, main experiment.}
-\fig[0.42]{raw/fig4_staircases_KJ_main.pdf}{Staircases, KJ, main experiment.}
-\fig[0.42]{raw/fig4_staircases_BQ_main.pdf}{Staircases, BQ, main experiment.}
-\fig[0.42]{raw/fig4_staircases_EK_main.pdf}{Staircases, EK, main experiment.}
-\fig[0.25]{raw/fig4_staircases_MZ_unimodal.pdf}{Staircases, MZ, unimodal blocks.}
-\fig[0.25]{raw/fig4_staircases_KJ_unimodal.pdf}{Staircases, KJ, unimodal blocks.}
-\fig[0.25]{raw/fig4_staircases_BQ_unimodal.pdf}{Staircases, BQ, unimodal blocks.}
-\fig[0.25]{raw/fig4_staircases_EK_unimodal.pdf}{Staircases, EK, unimodal blocks.}
-\fig[0.25]{raw/fig4_staircases_LN_unimodal.pdf}{Staircases, LN, unimodal blocks (partial participant).}
-\fig[0.25]{raw/fig4_staircases_OY_unimodal.pdf}{Staircases, OY, unimodal blocks (partial participant).}
-\fig[0.25]{raw/fig4_staircases_YL_unimodal.pdf}{Staircases, YL, unimodal blocks (partial participant).}
+\IfFileExists{../../results/figures/recovery/fig_model_recovery_aic_order_cue_bads.pdf}{%
+\fig[0.15]{recovery/fig_model_recovery_aic_order_cue_bads.pdf}{\label{fig:recovery}Model recovery: share (count) of datasets
+from each generating model (rows) best fitted by each model (columns). The misses are almost all between fusion and
+causal inference, which contains fusion as $p_c\to1$ (five fusion datasets to causal inference, two the other way);
+one causal dataset goes to switching by 0.6 AIC.}
+\fig[0.3]{recovery/fig_parameter_recovery_order_cue_bads.pdf}{Parameter recovery: true against recovered value per
+generating model (rows) and parameter (columns), with $r$ and RMSE. The biases $b_A, b_V$ are recovered with
+$r = 0.95$--$1.00$; $g_V$ is the least precise order parameter in fusion and causal inference ($r = 0.87$, 0.78); $p_c$
+cannot be recovered when its true value is near 1 ($r=0.59$; half the true values 0.97--0.99).}
+}{\textit{The recovery figures will appear here.}}
 
 \end{document}

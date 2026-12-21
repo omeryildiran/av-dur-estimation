@@ -87,7 +87,15 @@ def weights(sa, sv):
 
 def posterior_common(ma, mv, sa, sv, pc, box=BOX):
     """P(common cause | m_A, m_V) under the boxcar prior (v1 posterior_C1, computed in log space so it
-    does not fall back to the prior where v1's likelihoods underflow)."""
+    does not fall back to the prior where v1's likelihoods underflow). p_c = 1 gives 1, i.e. fusion exactly
+    (18 Dec 2026). Before, p_c was clipped at 1 - 1e-12 here too: a 1e-12 prior on separate causes, which still
+    splits very large conflicts when the senses are precise (HH with the single-cue blocks' sigmas: the -450 ms
+    conflict, 17 log-likelihood units better than fusion), so causal inference did not contain fusion. Values
+    below 1 are computed exactly as before, and no saved fit (model_fits*/, VBMC samples) has p_c above 1 - 1e-12.
+    The model-recovery runs do: causal fits ending at p_c = 1.0 in results/recovery/model/fusion.jsonl (27 of 50),
+    recovery_order_cue/fusion.jsonl (26) and recovery_order_cue/switching.jsonl (1) were scored with the old clip.
+    No recovered best model changes (causal was not best in any of them, and is now fusion + 2 AIC there), but do
+    not extend those runs (they append) without refitting them: the two likelihoods would be mixed."""
     w_a, _, sc = weights(sa, sv)
     mc = w_a * ma + (1 - w_a) * mv
     width = box[1] - box[0]
@@ -95,8 +103,8 @@ def posterior_common(ma, mv, sa, sv, pc, box=BOX):
     log_l1 = (np.log(sc / (np.sqrt(2 * np.pi) * sa * sv)) - (ma - mv) ** 2 / (2 * (sa ** 2 + sv ** 2))
               + _log_box_mass(mc, sc, box) - np.log(width))
     log_l2 = _log_box_mass(ma, sa, box) + _log_box_mass(mv, sv, box) - 2 * np.log(width)
-    pc = np.clip(pc, 1e-12, 1 - 1e-12)
-    return expit(np.log(pc) + log_l1 - np.log1p(-pc) - log_l2)
+    pcc = np.clip(pc, 1e-12, 1 - 1e-12)
+    return np.where(np.asarray(pc) >= 1.0, 1.0, expit(np.log(pcc) + log_l1 - np.log1p(-pcc) - log_l2))
 
 
 def est_causal(ma, mv, sa, sv, pc, box=BOX):
@@ -116,8 +124,8 @@ def est_causal_grid(ma, mv, sa, sv, pc, box=BOX):
     log_l1 = (np.log(sc / (np.sqrt(2 * np.pi) * sa * sv))
               - (ma[None, :] - mv[:, None]) ** 2 / (2 * (sa ** 2 + sv ** 2)) + lm_c - np.log(width))
     log_l2 = lm_a[None, :] + lm_v[:, None] - 2 * np.log(width)
-    pc = np.clip(pc, 1e-12, 1 - 1e-12)
-    post = expit(np.log(pc) + log_l1 - np.log1p(-pc) - log_l2)
+    pcc = np.clip(pc, 1e-12, 1 - 1e-12)
+    post = np.where(np.asarray(pc) >= 1.0, 1.0, expit(np.log(pcc) + log_l1 - np.log1p(-pcc) - log_l2))
     return post * tn_c + (1 - post) * tn_a[None, :]
 
 

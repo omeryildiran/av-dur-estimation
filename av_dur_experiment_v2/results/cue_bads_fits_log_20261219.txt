@@ -1,0 +1,92 @@
+bads:InitialPointsTooClosePB: The starting points X0 are on or numerically too close to the hard bounds lower_bounds and upper_bounds. Moving the initial points more inside...
+bads:TooCloseBounds: For each variable, hard and plausible bounds should not be too close. Moving plausible bounds.
+bads:InitialPointsOutsidePB. The starting points X0 are not inside the provided plausible bounds (plausible_lower_bounds and plausible_upper_bounds). Expanding the plausible bounds...
+bads:InitialPointsTooClosePB: The starting points X0 are on or numerically too close to the hard bounds lower_bounds and upper_bounds. Moving the initial points more inside...
+bads:TooCloseBounds: For each variable, hard and plausible bounds should not be too close. Moving plausible bounds.
+bads:InitialPointsOutsidePB. The starting points X0 are not inside the provided plausible bounds (plausible_lower_bounds and plausible_upper_bounds). Expanding the plausible bounds...
+bads:InitialPointsTooClosePB: The starting points X0 are on or numerically too close to the hard bounds lower_bounds and upper_bounds. Moving the initial points more inside...
+bads:TooCloseBounds: For each variable, hard and plausible bounds should not be too close. Moving plausible bounds.
+bads:InitialPointsOutsidePB. The starting points X0 are not inside the provided plausible bounds (plausible_lower_bounds and plausible_upper_bounds). Expanding the plausible bounds...
+bads:InitialPointsTooClosePB: The starting points X0 are on or numerically too close to the hard bounds lower_bounds and upper_bounds. Moving the initial points more inside...
+bads:TooCloseBounds: For each variable, hard and plausible bounds should not be too close. Moving plausible bounds.
+bads:InitialPointsOutsidePB. The starting points X0 are not inside the provided plausible bounds (plausible_lower_bounds and plausible_upper_bounds). Expanding the plausible bounds...
+bads:InitialPointsTooClosePB: The starting points X0 are on or numerically too close to the hard bounds lower_bounds and upper_bounds. Moving the initial points more inside...
+bads:TooCloseBounds: For each variable, hard and plausible bounds should not be too close. Moving plausible bounds.
+bads:InitialPointsOutsidePB. The starting points X0 are not inside the provided plausible bounds (plausible_lower_bounds and plausible_upper_bounds). Expanding the plausible bounds...
+bads:InitialPointsTooClosePB: The starting points X0 are on or numerically too close to the hard bounds lower_bounds and upper_bounds. Moving the initial points more inside...
+bads:TooCloseBounds: For each variable, hard and plausible bounds should not be too close. Moving plausible bounds.
+bads:InitialPointsOutsidePB. The starting points X0 are not inside the provided plausible bounds (plausible_lower_bounds and plausible_upper_bounds). Expanding the plausible bounds...
+bads:InitialPointsTooClosePB: The starting points X0 are on or numerically too close to the hard bounds lower_bounds and upper_bounds. Moving the initial points more inside...
+bads:TooCloseBounds: For each variable, hard and plausible bounds should not be too close. Moving plausible bounds.
+bads:InitialPointsOutsidePB. The starting points X0 are not inside the provided plausible bounds (plausible_lower_bounds and plausible_upper_bounds). Expanding the plausible bounds...
+bads:InitialPointsTooClosePB: The starting points X0 are on or numerically too close to the hard bounds lower_bounds and upper_bounds. Moving the initial points more inside...
+bads:TooCloseBounds: For each variable, hard and plausible bounds should not be too close. Moving plausible bounds.
+bads:InitialPointsOutsidePB. The starting points X0 are not inside the provided plausible bounds (plausible_lower_bounds and plausible_upper_bounds). Expanding the plausible bounds...
+bads:InitialPointsTooClosePB: The starting points X0 are on or numerically too close to the hard bounds lower_bounds and upper_bounds. Moving the initial points more inside...
+bads:TooCloseBounds: For each variable, hard and plausible bounds should not be too close. Moving plausible bounds.
+bads:InitialPointsOutsidePB. The starting points X0 are not inside the provided plausible bounds (plausible_lower_bounds and plausible_upper_bounds). Expanding the plausible bounds...
+bads:InitialPointsTooClosePB: The starting points X0 are on or numerically too close to the hard bounds lower_bounds and upper_bounds. Moving the initial points more inside...
+bads:TooCloseBounds: For each variable, hard and plausible bounds should not be too close. Moving plausible bounds.
+bads:InitialPointsOutsidePB. The starting points X0 are not inside the provided plausible bounds (plausible_lower_bounds and plausible_upper_bounds). Expanding the plausible bounds...
+bads:InitialPointsTooClosePB: The starting points X0 are on or numerically too close to the hard bounds lower_bounds and upper_bounds. Moving the initial points more inside...
+bads:TooCloseBounds: For each variable, hard and plausible bounds should not be too close. Moving plausible bounds.
+bads:InitialPointsOutsidePB. The starting points X0 are not inside the provided plausible bounds (plausible_lower_bounds and plausible_upper_bounds). Expanding the plausible bounds...
+/Users/ofy204/anaconda3/envs/mathmod/lib/python3.11/site-packages/pybads/init_functions/init_sobol.py:39: RuntimeWarning: invalid value encountered in cast
+  str_seed = u0[0 : np.minimum(11, len(u0))].astype(np.uint64)
+/Users/ofy204/anaconda3/envs/mathmod/lib/python3.11/site-packages/pybads/init_functions/init_sobol.py:39: RuntimeWarning: invalid value encountered in cast
+  str_seed = u0[0 : np.minimum(11, len(u0))].astype(np.uint64)
+/Users/ofy204/anaconda3/envs/mathmod/lib/python3.11/site-packages/pybads/init_functions/init_sobol.py:39: RuntimeWarning: invalid value encountered in cast
+  str_seed = u0[0 : np.minimum(11, len(u0))].astype(np.uint64)
+/Users/ofy204/anaconda3/envs/mathmod/lib/python3.11/site-packages/pybads/init_functions/init_sobol.py:39: RuntimeWarning: invalid value encountered in cast
+  str_seed = u0[0 : np.minimum(11, len(u0))].astype(np.uint64)
+/Users/ofy204/anaconda3/envs/mathmod/lib/python3.11/site-packages/pybads/init_functions/init_sobol.py:39: RuntimeWarning: invalid value encountered in cast
+  str_seed = u0[0 : np.minimum(11, len(u0))].astype(np.uint64)
+/Users/ofy204/anaconda3/envs/mathmod/lib/python3.11/site-packages/pybads/init_functions/init_sobol.py:39: RuntimeWarning: invalid value encountered in cast
+  str_seed = u0[0 : np.minimum(11, len(u0))].astype(np.uint64)
+/Users/ofy204/anaconda3/envs/mathmod/lib/python3.11/site-packages/pybads/init_functions/init_sobol.py:39: RuntimeWarning: invalid value encountered in cast
+  str_seed = u0[0 : np.minimum(11, len(u0))].astype(np.uint64)
+/Users/ofy204/anaconda3/envs/mathmod/lib/python3.11/site-packages/pybads/init_functions/init_sobol.py:39: RuntimeWarning: invalid value encountered in cast
+  str_seed = u0[0 : np.minimum(11, len(u0))].astype(np.uint64)
+/Users/ofy204/anaconda3/envs/mathmod/lib/python3.11/site-packages/pybads/init_functions/init_sobol.py:39: RuntimeWarning: invalid value encountered in cast
+  str_seed = u0[0 : np.minimum(11, len(u0))].astype(np.uint64)
+/Users/ofy204/anaconda3/envs/mathmod/lib/python3.11/site-packages/pybads/init_functions/init_sobol.py:39: RuntimeWarning: invalid value encountered in cast
+  str_seed = u0[0 : np.minimum(11, len(u0))].astype(np.uint64)
+/Users/ofy204/anaconda3/envs/mathmod/lib/python3.11/site-packages/pybads/init_functions/init_sobol.py:39: RuntimeWarning: invalid value encountered in cast
+  str_seed = u0[0 : np.minimum(11, len(u0))].astype(np.uint64)
+/Users/ofy204/anaconda3/envs/mathmod/lib/python3.11/site-packages/pybads/init_functions/init_sobol.py:39: RuntimeWarning: invalid value encountered in cast
+  str_seed = u0[0 : np.minimum(11, len(u0))].astype(np.uint64)
+bads:InitialPointsTooClosePB: The starting points X0 are on or numerically too close to the hard bounds lower_bounds and upper_bounds. Moving the initial points more inside...
+bads:TooCloseBounds: For each variable, hard and plausible bounds should not be too close. Moving plausible bounds.
+bads:InitialPointsOutsidePB. The starting points X0 are not inside the provided plausible bounds (plausible_lower_bounds and plausible_upper_bounds). Expanding the plausible bounds...
+/Users/ofy204/anaconda3/envs/mathmod/lib/python3.11/site-packages/pybads/init_functions/init_sobol.py:39: RuntimeWarning: invalid value encountered in cast
+  str_seed = u0[0 : np.minimum(11, len(u0))].astype(np.uint64)
+/Users/ofy204/anaconda3/envs/mathmod/lib/python3.11/site-packages/pybads/init_functions/init_sobol.py:39: RuntimeWarning: invalid value encountered in cast
+  str_seed = u0[0 : np.minimum(11, len(u0))].astype(np.uint64)
+participant   status     model       nll       aic  aic_no_order  aic_interval  d_aic_vs_interval  n_near_best  seconds  n_params  b_a_pct  b_v_pct  lapse  sigma_a_low  sigma_a_high  sigma_v    p_c    g_a     b_a    g_v     b_v  p_switch_low  p_switch_high
+         LN complete    causal 1215.6091 2449.2181     2640.5675     2448.2834             0.9347            4   1557.7         9  -6.5503  -5.4950 0.0380       0.2349        0.3225   0.4378 0.9999 0.3004 -0.0677 0.4733 -0.0565           NaN            NaN
+         MZ complete    causal 1151.8975 2321.7950     2480.4013     2337.4485           -15.6535            6   1675.5         9   5.4974  19.4640 0.0331       0.1874        0.3466   0.4113 0.9999 0.8488  0.0535 0.3653  0.1778           NaN            NaN
+         KJ complete    causal 1046.5420 2111.0840     2405.2588     2118.0706            -6.9866            3   1368.6         9  -7.6057 -18.0136 0.0105       0.1667        0.2432   0.4835 0.9999 0.3643 -0.0791 0.4993 -0.1986           NaN            NaN
+         BQ complete    causal 1232.2537 2482.5075     2793.6263     2534.0737           -51.5662            6   1341.7         9  -4.6339 -37.5246 0.0804       0.2567        0.6412   0.5218 0.9695 0.4343 -0.0474 0.5507 -0.4704           NaN            NaN
+         EK complete    causal  950.4193 1918.8386     2482.4629     1924.3525            -5.5139            2   1231.8         9  18.0696   4.0202 0.0413       0.1308        0.1753   0.4442 0.9999 0.5360  0.1661 0.9595  0.0394           NaN            NaN
+         HH complete    causal 1060.0959 2138.1918     2365.4336     2135.3236             2.8682            6   1675.8         9 -13.0538  -8.7940 0.0169       0.1707        0.2285   0.4095 1.0000 0.9288 -0.1399 0.9869 -0.0920           NaN            NaN
+         DT complete    causal 1236.4549 2490.9098     2539.8809     2490.4070             0.5029            3   1288.6         9  -4.0980 -15.5951 0.0777       0.1832        0.3177   0.5982 0.9998 0.6118 -0.0418 0.7353 -0.1695           NaN            NaN
+         RC  partial    causal  873.4352 1764.8704     2026.9504     1764.1044             0.7660            6    956.0         9  31.9830  30.2227 0.0730       0.2469        0.6542   0.4143 0.6181 1.0000  0.2775 0.4179  0.2641           NaN            NaN
+         NC  partial    causal  503.5644 1025.1288     1074.5882     1023.3274             1.8014            4    952.9         9  -7.3149 -10.1218 0.0492       0.1252        0.3120   0.1931 0.4153 0.7448 -0.0760 1.0000 -0.1067           NaN            NaN
+         LN complete    fusion 1227.0779 2470.1557     2656.3179     2477.3084            -7.1527            6    123.9         8  -6.4772  -8.7333 0.0288       0.2291        0.3151   0.5854    NaN 0.2181 -0.0670 0.6923 -0.0914           NaN            NaN
+         LN complete switching 1198.1281 2416.2562     2611.6026     2428.0507           -11.7946            6    211.9        10 -11.4146  -2.1471 0.0260       0.2182        0.3162   0.1160    NaN 0.7413 -0.1212 0.2269 -0.0217        0.3424         0.4764
+         MZ complete    fusion 1162.3507 2340.7014     2490.5873     2352.3597           -11.6583            6    118.1         8   4.7454  25.1480 0.0425       0.1751        0.3472   0.5103    NaN 0.7688  0.0464 0.4652  0.2243           NaN            NaN
+         MZ complete switching 1159.5607 2339.1214     2488.7498     2359.4942           -20.3727            6    220.0        10   4.2515  16.8652 0.0232       0.1475        0.2834   0.2649    NaN 1.0000  0.0416 0.2727  0.1559        0.2098         0.4661
+         KJ complete    fusion 1049.2197 2114.4395     2404.9669     2121.0214            -6.5819            6    121.6         8  -7.6553 -23.1113 0.0081       0.1653        0.2394   0.5756    NaN 0.3393 -0.0796 0.6435 -0.2628           NaN            NaN
+         KJ complete switching 1033.5373 2087.0746     2400.5484     2097.3294           -10.2548            6    228.2        10 -11.4724  -6.4525 0.0088       0.1589        0.1959   0.1647    NaN 0.5867 -0.1219 0.2151 -0.0667        0.1927         0.3817
+         BQ complete    fusion 1244.1063 2504.2126     2807.7508     2560.6435           -56.4309            6    135.7         8  -6.4479 -50.7709 0.0840       0.2321        0.5734   0.7293    NaN 0.3819 -0.0667 0.7114 -0.7087           NaN            NaN
+         BQ complete switching 1234.6818 2489.3637     2792.1828     2505.1189           -15.7552            6    233.3        10  -9.1421 -28.2949 0.0835       0.2341        0.3263   0.3046    NaN 0.4160 -0.0959 0.4912 -0.3326        0.1054         0.5738
+         EK complete    fusion  959.1374 1934.2748     2494.7337     1937.0955            -2.8208            6    127.2         8  17.9990   3.8013 0.0412       0.1318        0.1837   0.6595    NaN 0.5791  0.1655 0.9262  0.0373           NaN            NaN
+         EK complete switching  935.8889 1891.7779     2459.2966     1901.0579            -9.2800            6    208.1        10  18.0664   3.8641 0.0194       0.1410        0.1415   0.2115    NaN 0.5536  0.1661 0.8404  0.0379        0.0260         0.1704
+         HH complete    fusion 1063.7670 2143.5339     2369.4280     2141.3328             2.2012            6    123.9         8 -13.4700  -7.0510 0.0182       0.1710        0.2311   0.4662    NaN 0.9512 -0.1447 0.9048 -0.0731           NaN            NaN
+         HH complete switching 1069.3192 2158.6385     2373.5783     2169.8150           -11.1765            6    227.5        10 -14.9986  -2.0987 0.0089       0.1694        0.1863   0.1664    NaN 0.9674 -0.1625 0.7846 -0.0212        0.1423         0.3047
+         DT complete    fusion 1236.9164 2489.8328     2538.7463     2489.7043             0.1284            6    129.3         8  -4.1970 -17.2640 0.0771       0.1810        0.3175   0.6468    NaN 0.5989 -0.0429 0.8176 -0.1895           NaN            NaN
+         DT complete switching 1224.6247 2469.2494     2518.5040     2469.1079             0.1415            6    215.1        10  -6.2938  -0.9037 0.0606       0.1841        0.2756   0.1602    NaN 0.7235 -0.0650 0.5596 -0.0091        0.1423         0.2269
+         RC  partial    fusion  879.9570 1775.9139     2038.7407     1779.7987            -3.8848            6    118.7         8  29.2002  48.2064 0.0990       0.2216        0.5338   0.7624    NaN 1.0000  0.2562 0.4450  0.3934           NaN            NaN
+         RC  partial switching  868.2432 1756.4864     2019.6002     1762.4344            -5.9479            6    203.7        10  32.0873  19.9055 0.0820       0.2343        0.4504   0.2283    NaN 1.0000  0.2783 0.3432  0.1815        0.0000         0.3325
+         NC  partial    fusion  515.6089 1047.2178     1095.5698     1049.8280            -2.6102            6    101.6         8  -6.6533 -25.2145 0.0582       0.1127        0.2759   0.5954    NaN 0.8007 -0.0688 1.0000 -0.2905           NaN            NaN
+         NC  partial switching  497.4895 1014.9791     1062.6961     1012.3102             2.6689            6    152.4        10  -6.8887  -9.9531 0.0371       0.1238        0.2314   0.1980    NaN 0.7113 -0.0714 0.9277 -0.1048        0.0000         0.3275

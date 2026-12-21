@@ -1,0 +1,24 @@
+{
+  "participant": "NC",
+  "model": "causal",
+  "analysis": "main_order",
+  "variant": "cue",
+  "fingerprint": "2089852524f4",
+  "n_sim": 1000,
+  "seed": 0,
+  "method": "designed",
+  "centre_at_bound": [],
+  "settings": {
+    "lapse_max": 0.1,
+    "mu_bounds": [
+      -2.0,
+      2.0
+    ],
+    "sigma_bounds": [
+      0.01,
+      5.0
+    ],
+    "min_rt_s": 0.0
+  },
+  "fitted": "2026-12-19T02:58:12"
+}
