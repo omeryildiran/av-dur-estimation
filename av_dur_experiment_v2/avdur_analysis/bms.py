@@ -122,20 +122,21 @@ def table(tag=None, criteria=("aic", "bic")):
 
 
 def fig_pxp(tag=None, save=True):
-    """A: each participant's posterior model probabilities (AIC-based log evidence, from the group-level fit; rows
-    as in the delta-AIC heat map). B: protected exceedance probability of each model, AIC- and BIC-based, with the
-    Bayesian omnibus risk. Saved as order_models/fig_pxp_cue."""
+    """A: each participant's posterior model probabilities (from the group-level fit; rows as in the delta-AIC heat
+    map). B: protected exceedance probability of each model, with the Bayesian omnibus risk. Log evidence = -AIC / 2
+    only: from 23 Dec 2026 the reports and the article show no BIC (user's decision); table() still computes both.
+    Saved as order_models/fig_pxp_cue."""
     import matplotlib.pyplot as plt
     from . import order_models_cue as C
     from . import style as St
-    res = {c: group_bms(log_evidence(c, tag)) for c in ("aic", "bic")}
     lme = log_evidence("aic", tag)
-    models = res["aic"]["models"]
+    res = group_bms(lme)
+    models = res["models"]
     status = {json.loads(p.read_text())["participant"]: json.loads(p.read_text())["status"]
               for p in C.fit_dir(tag).glob("*/*_fusion.json")}
     fig, (a, b) = plt.subplots(1, 2, figsize=(13.0, 1.4 + 0.65 * (len(lme) + 1)),
                                gridspec_kw=dict(width_ratios=[1.25, 1], wspace=0.35))
-    g = res["aic"]["g"]
+    g = res["g"]
     left = np.zeros(len(lme))
     for j, m in enumerate(models):
         a.barh(range(len(lme)), g[:, j], left=left, color=St.MODEL_STYLE[m]["color"], edgecolor="white",
@@ -145,25 +146,18 @@ def fig_pxp(tag=None, save=True):
     a.set_yticklabels([f"{p} ({status.get(p, '')})" for p in lme.index])
     a.invert_yaxis()
     a.set_xlim(0, 1)
-    a.set_xlabel("Posterior model probability (AIC)")
+    a.set_xlabel("Posterior model probability")
     a.legend(loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=3, frameon=False, fontsize=10)
     x = np.arange(len(models))
-    from matplotlib.patches import Patch
-    handles = []
-    for off, crit, hatch in ((-0.2, "aic", None), (0.2, "bic", "//")):
-        r = res[crit]
-        b.bar(x + off, r["pxp"], width=0.38, color=[St.MODEL_STYLE[m]["color"] for m in models],
-              hatch=hatch, edgecolor="white" if hatch is None else "0.85", lw=0.5)
-        for xi, v in zip(x + off, r["pxp"]):
-            b.text(xi, v + 0.02, f"{v:.2f}", ha="center", va="bottom", fontsize=10)
-        handles.append(Patch(facecolor="0.55", hatch=hatch, edgecolor="white" if hatch is None else "0.85",
-                             label=f"{crit.upper()}: BOR = {r['bor']:.2f}"))
+    b.bar(x, res["pxp"], width=0.6, color=[St.MODEL_STYLE[m]["color"] for m in models], edgecolor="white", lw=0.5)
+    for xi, v in zip(x, res["pxp"]):
+        b.text(xi, v + 0.02, f"{v:.2f}", ha="center", va="bottom", fontsize=10)
+    b.text(0.03, 0.97, f"BOR = {res['bor']:.2f}", transform=b.transAxes, ha="left", va="top", fontsize=10)
     b.set_xticks(x)
     b.set_xticklabels([St.MODEL_STYLE[m]["label"].replace(" ", "\n") for m in models])
     b.set_ylim(0, 1.05)
     b.set_ylabel("Protected exceedance probability")
     b.axhline(1 / len(models), **St.GUIDE)
-    b.legend(handles=handles, loc="upper left", frameon=False, fontsize=10)
     St.panel_labels([a, b])
     if save:
         out = D.RESULTS / "figures" / "order_models"

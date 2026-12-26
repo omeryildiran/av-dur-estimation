@@ -121,7 +121,7 @@ parameters $\lambda,\sigma_A^\text{low},\sigma_A^\text{high},\sigma_V,g_A,b_A,g_
 (\B{CI}, 9) or $+p_s^\text{low},p_s^\text{high}$ (\B{S}, 10). $\mathrm{AIC}=2k-2\ln L$;
 $\Delta\mathrm{AIC}=\mathrm{AIC}_\text{model}-\mathrm{AIC}_\B{F}$, negative = better than fusion; sums with 95\%
 intervals from resampling participants. Group level: random-effects model selection (Stephan et al.\ 2009) with each
-participant's log evidence approximated by $-\mathrm{AIC}/2$ or $-\mathrm{BIC}/2$; protected exceedance probability
+participant's log evidence approximated by $-\mathrm{AIC}/2$; protected exceedance probability
 (Rigoux et al.\ 2014), the probability that a model is the most frequent in the population, discounted by the chance
 that all three are equally frequent (Bayesian omnibus risk, BOR).
 
@@ -215,19 +215,17 @@ $-450$ ms (to 0.34--0.93; BQ by 0.02--0.03 at $-250$ ms); RC ($p_c=0.62$) and NC
 best; MZ and HH (close calls) move to switching (summed $-165$ \B{CI}, $-272$ \B{S}). The cost of fixing order ($-\ln L$, fixed minus joint) is small where order acts alike in both kinds of
 trial: EK, RC, NC 3--10, KJ 3--14, LN and MZ 16--27, DT 29--36, BQ and HH 58--96.
 }{%
-\panel{2}{Group level} A: each participant's posterior model probabilities (from AIC; random-effects model
-selection, page~1). B: protected exceedance probability (solid: AIC, hatched: BIC). Switching 0.74 (BIC 0.66),
-causal inference 0.20 (0.23), fusion 0.07 (0.12); expected share of the population 0.59, 0.33 and 0.08. BOR 0.20
-(BIC 0.33): about a one-in-five (one-in-three) chance that the three models are equally common, so with nine
-participants the group favours switching moderately, not decisively. Per participant: switching for six, causal
-inference for MZ, BQ and HH (HH with BIC: 0.78 against fusion 0.22).
+\panel{2}{Group level} A: each participant's posterior model probabilities (random-effects model selection,
+page~1). B: protected exceedance probability: switching 0.74, causal inference 0.20, fusion 0.07; expected share of the
+population 0.59, 0.33 and 0.08. BOR 0.20: about a one-in-five chance that the three models are equally common, so with
+nine participants the group favours switching moderately, not decisively. Per participant: switching for six, causal
+inference for MZ, BQ and HH.
 
 \panel{3}{Model recovery} 50 synthetic datasets per model (cells of a randomly chosen complete participant, parameters
 drawn from the spread of the nine real fits), each fitted with all three (BADS, three starts); the best AIC is the
 recovered model. 142 of 150 recovered (switching 50, causal inference 47, fusion 45). Misses are almost all between
 fusion and causal inference, which contains fusion as $p_c\to1$: five fusion datasets go to causal inference (four
-by less than 1 AIC), two causal ones to fusion, and one causal dataset ($p_c=0.99$) to switching by 0.6 AIC. With
-BIC, 139 of 150 (nine causal datasets go to fusion). The 4 Dec run (L-BFGS-B, earlier form of the model) also
+by less than 1 AIC), two causal ones to fusion, and one causal dataset ($p_c=0.99$) to switching by 0.6 AIC. The 4 Dec run (L-BFGS-B, earlier form of the model) also
 gave 142.
 
 \panel{4}{Parameter recovery} True against recovered value (the generating model's own fit), rows: generating model,

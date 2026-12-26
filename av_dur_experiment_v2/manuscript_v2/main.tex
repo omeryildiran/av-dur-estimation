@@ -32,12 +32,18 @@
 \author{Ni}{Long}{Department of Psychology and Center for Neural Science, New York University}{New York, NY, USA}{}{}
 \author{Landy}{Michael S.}{Department of Psychology and Center for Neural Science, New York University}{New York, NY, USA}{}{}
 
-\abstract{Previous work showed that observers integrate audiovisual duration cues optimally when cue-conflict is small. Does causal inference lead to a breakdown of audiovisual integration when duration conflicts are large? We addressed this by testing a wide range of duration cue-conflicts. Participants compared the auditory durations of a test and a standard stimulus. Audiovisual durations were consistent in the test stimulus, but differed by seven conflict durations (up to 250 ms) in the standard. Two levels of auditory noise were tested. Auditory duration percepts shifted systematically toward the visual duration, especially with high auditory noise. The shift was proportional to cue-conflict magnitude, inconsistent with causal inference. We compared several models. A heuristic model in which the observer probabilistically switches between the visual and auditory cues was preferred for most participants, although performance differences across models were small. Within the tested conflict range, the forced fusion, causal inference, and probabilistic cue switching models produced overlapping, near-linear shifts as a function of cue-conflict. Model simulations further revealed that given the measured sensory noise, forced fusion and causal inference can be discriminated only with unreasonably large conflicts. Together, while our results suggest that observers do not rely on causal inference when judging auditory durations under our conditions, high sensory encoding noise in auditory duration limits the discriminability of competing computational models.}
+\abstract{Previous work showed that observers integrate audiovisual duration cues optimally when cue-conflict is small. Does causal inference lead to a breakdown of audiovisual integration when duration conflicts are large? We addressed this by testing a wide range of duration cue-conflicts. Participants compared the auditory durations of a test and a standard stimulus. Audiovisual durations were consistent in the test stimulus, but differed by seven conflict durations (up to 250 ms) in the standard. Two levels of auditory noise were tested. Auditory duration percepts shifted systematically toward the visual duration, especially with high auditory noise. The shift was proportional to cue-conflict magnitude, inconsistent with causal inference. We compared several models. A heuristic model in which the observer probabilistically switches between the visual and auditory cues was preferred for most participants, although performance differences across models were small. Within the tested conflict range, the forced fusion, causal inference, and probabilistic cue switching models produced overlapping, near-linear shifts as a function of cue-conflict. Together, while our results suggest that observers do not rely on causal inference when judging auditory durations under our conditions, high sensory encoding noise in auditory duration limits the discriminability of competing computational models.}
 
 \keywords{audiovisual integration; duration perception; causal inference; cue conflict; multisensory perception; psychophysics}
 
 \providecommand{\citep}[1]{\cite{#1}}
 \providecommand{\citeyearpar}[1]{(\citeyear{#1})}
+
+% Working marks, to be removed before submission:
+% \rcnc{...} = holds only once RC and NC are complete; \gap{...} = fact still missing
+\definecolor{rcnccolor}{rgb}{0.85,0.40,0}
+\newcommand{\rcnc}[1]{\textcolor{rcnccolor}{#1}}
+\newcommand{\gap}[1]{\textcolor{magenta}{[#1]}}
 
 \begin{document}
 
@@ -77,7 +83,7 @@ In previous experiments \citep{shams2005sound,hartcher2014duration}, sensory cue
 While causal inference has been implicated in multisensory perception across various sensorimotor tasks, much less is known about whether it operates in temporal perception, particularly in duration judgments.  Bayesian causal-inference models posit that perception emerges from a combination of common-cause inference and likelihood-based integration; that is, the brain infers whether different sensory cues share a source and, if so, integrates them accordingly. \cite{hartcher2014duration} provided evidence for optimal cue integration in duration perception under low-conflict conditions: when audiovisual signals specified the similar durations, observers combined duration information in a statistically optimal fashion. However, it remains unexplored whether visual and auditory duration are still integrated when the conflict between them becomes substantial, as Bayesian causal inference predicts a breakdown of cue integration under large-conflict conditions. 
 
 % 9 - introducing our study what we have done
-In the present study, we investigated how observers judge auditory duration when presented with conflicting audiovisual (AV) cues. We manipulated two key factors: the degree of cross-modal cue conflict and auditory cue reliability. Before introducing audiovisual cue conflict, we measured each participant's audiovisual temporal bias in a cross-modal duration-discrimination task and compensated for it in the bimodal experiment. Successful manipulation of auditory cue reliability was confirmed in a separate unimodal experiment. Although participants were instructed to base their judgments on the auditory signal alone, perceived auditory duration was systematically biased toward the task-irrelevant visual duration, especially when the auditory cue was less reliable. Moreover, we observed that visually induced biases in auditory duration judgments increased approximately linearly with audiovisual conflict magnitude. This pattern differs from the non-linear breakdown of integration predicted by traditional Bayesian causal-inference models. Instead, the observed behavior was consistent with a model in which observers flexibly switched between reliance on auditory and visual cues across trials. Model comparison further suggested that, under substantial sensory uncertainty, multiple computational strategies produce highly similar behavioral predictions, limiting the discriminability of competing integration models.
+In the present study, we investigated how observers judge auditory duration when presented with conflicting audiovisual (AV) cues. We manipulated two key factors: the degree of cross-modal cue conflict and auditory cue reliability. Successful manipulation of auditory cue reliability was confirmed in a separate unimodal experiment. Although participants were instructed to base their judgments on the auditory signal alone, perceived auditory duration was systematically biased toward the task-irrelevant visual duration, especially when the auditory cue was less reliable. Moreover, we observed that visually induced biases in auditory duration judgments increased approximately linearly with audiovisual conflict magnitude. This pattern differs from the non-linear breakdown of integration predicted by traditional Bayesian causal-inference models. Instead, the observed behavior was consistent with a model in which observers flexibly switched between reliance on auditory and visual cues across trials. Model comparison further suggested that, under substantial sensory uncertainty, multiple computational strategies produce highly similar behavioral predictions, limiting the discriminability of competing integration models.
 
 With well-controlled experiments and a systematic evaluation of computational models, this work characterizes auditory duration perception under substantial audiovisual cue conflict and highlights the challenges in studying multisensory time perception. 
 
@@ -97,19 +103,19 @@ With well-controlled experiments and a systematic evaluation of computational mo
 \section{Methods}
 
 \subsection{Participants}
-We recruited thirteen participants for the experiment, two of whom were the authors O.Y. and L.N., two were other lab members, while the rest were naive to the purposes of the experiment but experienced in psychophysical experiments.
-The study was conducted in accordance with the guidelines laid down in the Declaration of Helsinki and approved by the New York University Institutional Review Board (reference number: IRB-2016-595). All participants provided informed consent prior to their involvement in the study and were compensated $\$15$ per hour for participation, except for the first author.
+We recruited ten participants for the experiment. One was excluded after the unimodal auditory task because they could not do the task reliably under high auditory noise: the $\sigma$ of their psychometric function (see Data analysis) exceeded a limit of 2.9 that we had set in advance. \rcnc{The remaining nine completed the experiment}, and all analyses are based on their data.
+The study was conducted in accordance with the guidelines laid down in the Declaration of Helsinki and approved by the New York University Institutional Review Board (reference number: IRB-2016-595). All participants provided informed consent prior to their involvement in the study and were compensated $\$15$ per hour for participation.
 
 
 \subsection{Apparatus}
 
-All experiments were conducted on a 21-inch CRT (Trinitron GDM-5402, Sony, Japan) with a refresh rate of 120~Hz and a spatial resolution of 800x600~pixels. The experiments were designed and executed using the Python PsychoPy package \citep{peirce2007psychopy}. The participants sat in a darkened room, approximately 60~cm away from the computer screen, with their head stabilized by a chin rest.
+All experiments were conducted on a 21-inch CRT (Trinitron GDM-5402, Sony, Japan) with a refresh rate of 120~Hz and a spatial resolution of 800~$\times$~800~pixels. The same sound was played from two loudspeakers (\gap{model}), one on either side of the screen, so that it seemed to come from the center of the screen. The experiments were designed and executed using the Python PsychoPy package \citep{peirce2007psychopy}. The participants sat in a darkened room, approximately 60~cm away from the computer screen, with their head stabilized by a chin rest.
 
 \subsection{Stimuli}
 
 \subsubsection{Visual stimuli}
 
-The visual stimulus was a black disk (0.07~cd/m\textsuperscript{2}) displayed in the center of the screen on a gray background (8.8~cd/m\textsuperscript{2}). The width of the disk was 3 degrees of visual angle. Throughout each trial the disk's black outline was continuously displayed. During the stimulus intervals, the inside of the circle changed from the background gray to black.
+The visual stimulus was a black disk (\gap{0.07}~cd/m\textsuperscript{2}, \gap{3}~degrees of visual angle wide) displayed in the center of the screen on a gray background (\gap{8.8}~cd/m\textsuperscript{2}). Throughout each trial the disk's black outline was displayed (in the unimodal auditory task, a white fixation cross was shown instead). During the standard and test intervals, the inside of the disk changed from the background gray to black.
 
 % \begin{figure}
 %     \centering
@@ -121,105 +127,76 @@ The visual stimulus was a black disk (0.07~cd/m\textsuperscript{2}) displayed in
 
 \subsubsection{Auditory stimuli}
 
-We adapted the stimuli from Hartcher and colleagues \citeyearpar{hartcher2014duration} and Shi and colleagues \citeyearpar{shi2013reducing} in which they created their stimuli by adding a pure-tone signal to a pink-noise background and manipulated duration uncertainty by varying the signal-to-noise ratio. Our stimulus consisted of the sum of a bandpass {\em background} noise that had a constant level throughout the trial and a second bandpass {\em signals} noise (Figure~\ref{fig:unimodal_Timelines}A). The signals waveform had a low, non-zero amplitude before, between and after the pair of standard and test intervals. The duration of the standard interval was fixed at 500~ms and the duration of the test interval varied over trials. During the standard and test intervals, the signal amplitude was increased (5~ms cosine ramp up, flat peak, cosine ramp down). We differentiated the signal from the background using different broadband filters to ensure that the test and standard intervals were always detectable even when the background noise was louder than the signal. The background was band-pass filtered with cutoffs at 10 and 610~Hz. The signal waveform (including the test and standard) was band-pass filtered from 150--775~Hz, both sampled at 48~kHz. All filtering was implemented using second-order sections (SOS) Butterworth filters with a filter order of 4.
+The auditory stimulus was the sum of two band-pass filtered white noises: a signal (green in Figure~\ref{fig:unimodal_Timelines}A; 150--775~Hz) and a background noise (black; 10--610~Hz; Butterworth filters, 24~dB/octave). The signal marked the intervals to be compared: during the standard (500~ms, including 5-ms cosine ramps) and the test interval, its amplitude was five times as high as in the rest of the trial. The background had a constant level throughout the trial. The frequency ranges differed so that the intervals could be heard even when the background was loud.
 
-We manipulated auditory uncertainty by varying the amplitude of the background relative to the signals waveform before finally summing the two waveforms. In the low-noise condition, the background amplitude was approximately 0.1 times the signal amplitude, whereas in the high-noise condition it was approximately 1.2 times that amplitude. The final mixed waveform was then peak-normalized for playback.
+We manipulated auditory reliability by varying the amplitude of the background relative to the signal, as in earlier work \citep{hartcher2014duration,shi2013reducing}. During the intervals, the background was about 0.1 times the amplitude of the signal in the low-noise condition and about equal to it in the high-noise condition. The sum was played at a fixed gain, about 3~dB lower in the high-noise condition, which kept the level during the intervals similar in the two conditions.
 
-Auditory stimuli were calibrated using a Bruel \& Kjaer Type 2240 sound level meter positioned at the participant's head location. Sound levels were measured as A-weighted equivalent continuous levels (LAeq). During the test and standard intervals the summed waveforms had an average intensity of approximately 70.5~dB~SPL. In the low-noise condition, during the non-stimulus intervals the sum of the background waveform and the non-stimulus waveform had an amplitude of 57.4~dB~SPL, yielding a signal-to-noise ratio (SNR) of approximately +13.1~dB. In the high-noise condition, the non-stimulus waveform had an amplitude of 67.5~dB~SPL, yielding an SNR of approximately +2.9~dB. All sound intensities are reported as A-weighted levels.
-
-To further characterize the stimulus structure, we additionally measured the sound levels of the individual stimulus components prior to mixing the background and signal waveforms. The background waveform averaged approximately 51.5~dB~SPL in the low-noise condition and 67.0~dB~SPL in the high-noise condition. For the signal waveform, the level during non-stimulus intervals (pre-stimulus, ISI, post-stimulus) was approximately 57.1~dB~SPL in the low-noise condition and 54.5~dB~SPL in the high-noise condition. During the stimulus intervals, levels increased to approximately 70.6~dB~SPL in the low-noise condition and 66.6~dB~SPL in the high-noise condition. These measurements confirm that the stimulus contained a clearly detectable signal embedded in background noise, with the signal interval producing a distinct increase in sound level relative to the baseline.
+We measured the level of this sound at the participant's head location (Bruel \& Kjaer Type 2240, A-weighted LAeq): \gap{low}~dB~SPL (low noise) and \gap{high}~dB~SPL (high noise) during the intervals, and \gap{low} and \gap{high}~dB~SPL in the rest of the trial.
 
 \subsection{Procedure}
-Participants completed four experiments. First, they completed unimodal auditory and unimodal visual tasks, which were used to measure the uncertainty of duration perception for each modality. They carried out these two tasks in separate blocks at the beginning of the experiment to become familiar with the stimuli. 
+Participants completed three experiments: a unimodal auditory task, a unimodal visual task, and the main bimodal experiment. The unimodal tasks were used to measure the uncertainty of duration perception for each modality. All participants started with the unimodal auditory task. They completed the unimodal visual task either before the main experiment or after one or more of its parts, depending on their preference.
 
-After completing the unimodal tasks, participants completed the cross-modal baseline task, allowing us to measure and correct for the perceptual bias between auditory and visual stimulus durations. One participant did not complete the main experiment, as their cross-modal bias was too large to be reliably calibrated (a 560 ms bias toward visual duration in the high-noise auditory condition), and a second participant was excluded due to a procedural difference in an early version of the experiment. All subsequent analyses were therefore conducted on the remaining eleven participants.
+All tasks used a two-interval, forced-choice (2IFC) design (``Which interval was longer?"). In each trial there was a 500-ms standard and a test stimulus of variable duration. The test came first on half of the trials, in random order. Each trial comprised a pre-stimulus interval (100--450~ms), the first stimulus, an inter-stimulus interval (ISI; 300--600~ms), the second stimulus, and a post-stimulus interval (100--450~ms). In the main experiment, the pre- and post-stimulus intervals were up to 225~ms longer, and the ISI up to 25~ms, when a long visual stimulus needed room. Participants then answered with the arrow keys. Short breaks occurred every~30 trials.
 
-Finally, participants performed the main experiment, which consisted of three sessions of approximately one hour each. Each session started with a flexible number of practice trials in which participants received feedback about the correctness of their answers until they felt comfortable with each task.
+Before a task, participants could practice with feedback about the correctness of their answers. In the main experiment there were 9--28 practice trials, with the same conflicts as in the experiment, and the feedback was based on the sound. No feedback was given afterwards. Each task, and each part of the main experiment, started with 10 warm-up trials that were not analyzed.
 
-All tasks used a 2IFC design (``Which interval was longer?"). In each trial there was a standard and a test stimulus. The order of standard/test stimuli was randomized across trials. Each trial comprised a pre-stimulus noise, first stimulus, an inter-stimulus interval (ISI), second stimulus, and a post-stimulus noise. Short breaks occurred every~30 trials.
-
-In the unimodal auditory, unimodal visual, and cross-modal experiments, the standard duration was fixed at 500~ms. In the bimodal experiment, the auditory component of the standard interval was always 500 ms. When audiovisual conflict was 0 ms, the visual component was also nominally 500~ms, but was adjusted based on the participant's audiovisual duration bias (see below). For non-zero conflict conditions, the visual duration was adjusted on each trial according to the conflict level (e.g., +250 ms conflict corresponded to a 750~ms nominal visual duration), while the auditory duration remained fixed at 500~ms.
-
-Test stimulus duration was varied across trials according to adaptive staircase procedures (1-up/3-down or 1-down/3-up in the bimodal experiment). In the bimodal experiment, we compensated for each participant's modality-specific duration bias, measured in the cross-modal task, by adjusting the visual stimulus duration. This subject-specific correction ensured that auditory and visual components were perceptually matched in the test stimuli and in the zero-conflict standard condition. Below, we describe each experiment in detail.
-
-The duration of the visual stimulus was adjusted to perceptually match the auditory duration in both intervals. Then the conflict duration was added to the visual duration in the standard interval. Each trial consisted of a pre-stimulus interval (200--450~ms), the first stimulus (standard or test), an ISI (400-900~ms), the second stimulus (test or standard), and a post-stimulus interval (200-450~ms), forming one continuous audiovisual stimulus.
-
-% \begin{figure}
-%     \centering
-%     \includegraphics[width=1\linewidth]{assets/figures/unimodal_tasks_timeline.png}
-%     \caption{\textbf{Experimental timeline and stimulus structure.}
-% Schematic illustration of the auditory and visual stimuli used in the duration-discrimination tasks. \textbf{Left panel} showing the two example trial for the unimodal auditory experimental task trials. On the left panel top row the condition has low auditory noise (high signal to noise ratio) thus the signal (bright green) is much larger than the background noise. On the bottom on other hand it is a high auditory noise condition (low SNR) so that the signal and noise is mostly overlapped. For auditory taks stimulus waveform is generated by continuous background-noise (gray) spanning the entire trial (pre-stimulus, Interval 1, ISI, Interval 2, post-stimulus). The signal, a raised-cosine--gated noise burst whose flat-top equals the intended interval duration (shown in green), appears only during the two stimulus intervals. Background and signal were band-pass filtered over different frequency ranges, summed, and the sum was peak-normalized. Scaling of the background noise relative to the signal implements the SNR manipulation.\textbf{Right panel} on the other hand shows the trial timeline and interval marking for unimodal visual task. A disk outline remained on screen throughout the trial to provide a stable background. During each interval (signal 1, signal 2) the disk was filled (signal-on; shown dark), indicating the visual ``duration'' to be judged. Pre-and post-stimulus periods flanked the stimulus intervals, which were separated by an inter-stimulus interval (ISI). On each trial, the 0.5-s standard and an adaptively varied test duration appeared in random order (the figure shows the standard-first order). Participants reported which interval was longer in duration.}
-%     \label{fig:unimodalTimelines}
-% \end{figure}
-
-\subsubsection{Unimodal baselines (Auditory only, Visual Only)}
-In the unimodal tasks, 11 participants performed a 2IFC duration-discrimination task, in which either two auditory durations (i.e., signals embedded on a background noise) or two visual durations (i.e., visual filled disks as signals) were sequentially presented. The auditory task lasted approximately 20~minutes, and the visual task lasted around 12~minutes. 
-
-In both tasks, the standard stimulus duration was fixed at 500~ms. The duration of the test auditory stimulus varied (between 25 and 975~ms) from trial to trial. Waveforms of example stimuli in the low and high auditory-noise conditions are shown in Figure~\ref{fig:unimodal_Timelines}.
-
-Test duration was determined  using four interleaved staircases: 1-Down 2-Up, 1-Up 2-Down, 1-Down 3-Up, and 1-Up 3-Down staircases of 70 trials each, resulting in a total of 280~trials for each unimodal task. We also included 14 trials with a large duration difference between the standard and test durations ($+0.45~s$ or $-0.45~s$) for each task. These trials allowed us to better estimate the lapse rate \citep{prins2012psychometric}.
-
-
-\subsubsection{Cross-modal duration comparison}
-We ran a cross-modal duration-comparison task in order to estimate any participant-specific bias in the perception of visual vs. auditory temporal intervals (Figure~\ref{fig:crossmodalDiag}). In this task, participants compared the durations of one auditory and one visual stimulus. In each trial, the presentation order was pre-cued. We split the experiment into 30 mini blocks of 10 trials and the last mini block of 8 trials (a total of 308 trials). These trials corresponded to two 70-trial staircases (one 1-up 1-down and one 1-down  1-up) for each of the two conditions (low and high auditory noise), and 14 easy lapse-rate trials for each condition. The visual stimulus (standard) was fixed at 500~ms while the auditory stimulus duration varied based on the staircase. The noise conditions were intermixed. Before each mini block, we informed participants about the order of stimuli (e.g., ``In this block the order of modalities will be: V->A'') to orient attention to both intervals and to help them understand the nature of the task. The order of stimulus presentation was randomized across mini-blocks.
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=1\linewidth]{assets/figures/crossmodalTimeline.pdf}
-\caption{\textbf{Cross-modal duration-comparison trial structure.} Schematic of a single cross-modal trial. A trial consisted of two sequential stimuli (standard and test), separated by an inter-stimulus interval (ISI, dashed vertical lines indicate interval boundaries). \textbf{Top (auditory):} Continuous background noise was presented throughout the trial. A signal burst occurred during either the first or second interval. \textbf{Bottom (visual):} A disk outline was continuously visible. During the signal duration, the disk was filled. In this task, the visual stimulus was the standard, with a duration perceptually equivalent to an auditory duration of 500-ms. The auditory test duration varied across trials. The auditory test and visual standard were presented in mini-blocks of 10~trials with a fixed order of test and standard. Across mini-blocks the order of test vs. standard was randomized. }
-    \label{fig:crossmodalDiag}
-\end{figure}
-
-% The point of subjective equality (PSE) extracted from psychometric functions was used to calibrate the perceptual biases in the main experiment. We incorporated the estimated bias in the main experiment. For example, if the visual bias was estimated to be $-$200~ms, we added $+$200~ms to the visual component of an audiovisual stimulus in the main experiment. This correction allowed the nominal ``zero-conflict'' condition to produce a PSE$\approx$0 for each participant.
+\subsubsection{Unimodal tasks}
+Participants compared either two auditory or two visual durations (Figure~\ref{fig:unimodal_Timelines}). The auditory task had 160 trials for each of the two auditory-noise levels, randomly interleaved, and the visual task had \rcnc{160} trials.
 
 \subsubsection{Main bimodal audiovisual conflict experiment}
 
-In the main task, both the standard and test stimuli included visual and auditory components. We introduced seven audiovisual duration conflicts, ranging from -250 to +250~ms (-250, -167, -83, 0, +83, +167, +250~ms) (Figure~\ref{fig:bimodalExpScheme}). We applied the conflict to both ends of the visual stimulus, i.e., half of the conflict magnitude extended the onset earlier and the other half extended the offset of the stimulus later. Likewise, half of the visual PSE bias, estimated based on the results of the cross-modal duration-comparison task, was subtracted from each end of the visual stimulus so that a nominally zero-conflict stimulus had a visual component that was perceived as having the same duration as the auditory component. Also, note that this bias correction was applied to both the standard and test stimuli, while the visual-duration perturbation was only added to the standard stimulus.
+In the main experiment, both the standard and test stimuli included visual and auditory components. We introduced nine audiovisual duration conflicts (visual minus auditory duration: 0, $\pm83$, $\pm167$, $\pm250$, and $\pm450$~ms, rounded from whole frames at 120~Hz; Figure~\ref{fig:bimodalExpScheme}). Half of the conflict was applied to the onset and half to the offset of the visual standard, so that it stayed centered on the sound. The auditory standard was always 500~ms, so the correct answer did not depend on the conflict. In the test stimulus, the visual and auditory durations were always equal.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=1\linewidth]{assets/figures/bimodal_exp_scheme_1.pdf}
     \caption{\textbf{Audiovisual conflict in the bimodal experimental task.}
- Conflicts were introduced exclusively in the visual component of the \emph{standard} stimulus, while the auditory component remained unchanged. The top row shows an example negative-conflict ($-250$~ms), in which the visual duration of the standard stimulus was shorter than the auditory duration. Across trials, audiovisual conflict was randomly sampled from seven levels ranging from $-250$~ms to $+250$~ms. Note that the visual durations in both the standard and test stimuli were also corrected for the participant's audiovisual bias as estimated from the cross-modal task.}
+ Conflicts were introduced exclusively in the visual component of the \emph{standard} stimulus, while the auditory component remained unchanged. The top row shows an example negative-conflict ($-250$~ms), in which the visual duration of the standard stimulus was shorter than the auditory duration. Conflicts ranged from $-450$~ms to $+450$~ms.}
     \label{fig:bimodalExpScheme}
 \end{figure}
 
+Participants were asked to judge which interval had a longer duration based {\em only} on the auditory stimulus. We did not ask for the duration of the whole audiovisual event, because this question could itself encourage fusion of the two cues. Asking for the visual duration as well would have doubled the length of the experiment. Participants were instructed to pay attention to both modalities and to maintain gaze at the screen, and were told that the durations of the sound and the disk could be the same or could differ. An audio icon on the response screen reminded them to judge the sound.
 
-Participants were asked to judge which interval had a longer duration based {\em only} on the auditory stimulus. Although participants were asked to judge the auditory stimulus, at the beginning of the experiment they were instructed to pay attention to both modalities and to maintain gaze at the screen even though they were not judging visual duration. We also included an audio icon to indicate that they needed to answer based on the auditory stimulus.
-
-Each participant completed three sessions with different ranges of audiovisual conflict: (0, $-167$ and $250$~ms), ($-83$ and $167$~ms), and ($-250$ and $83$~ms). The order of sessions was counterbalanced across participants. As in the unimodal and cross-modal experiments, easy lapse-rate trials were included in each condition (14 trials for each combination of auditory-noise level and cue conflict). For each condition (noise level and cue conflict), participants completed two interleaved staircases (one 1-down–2-up and one 2-down–1-up), each consisting of 70 trials. Across the 7 conflict levels and 2 auditory-noise conditions, this resulted in a total of 2,156 trials for the main task.
+The experiment consisted of three parts of approximately 35~minutes each. All conflicts and both auditory-noise levels were randomly interleaved within each part, with a total of \rcnc{2,028} trials per participant.
 
 \subsubsection{Staircases}
 
-In all tasks, we measured discrimination thresholds using adaptive staircases, as described in each task section. Step-size reduction was applied after each staircase reversal. Specifically, whenever the staircase changed direction (from increasing to decreasing test duration, or vice versa), the step size was halved. Step-size reduction was applied only for the first two reversals; subsequent steps remained fixed.
+Test durations were set by two interleaved adaptive staircases for each condition, that is, for each auditory-noise level and, in the main experiment, each combination of noise level and conflict. In one staircase, the test became shorter after two consecutive ``test longer'' responses and longer after one ``standard longer'' response (2-down/1-up). In the other, it became shorter after one ``test longer'' response and longer after three consecutive ``standard longer'' responses (1-down/3-up). They converge on 71\% and 21\% ``test longer'' responses and started at test durations of 50 and 950~ms, respectively. The step size was initially 80~ms and was halved at each of the first two reversals (changes of direction).
 
-The initial step size in the staircase procedure was defined as the duration difference percentage ($\Delta$) between the test and standard durations. At the beginning of the experiment, $\Delta$ was set to the largest negative value allowed, corresponding to $-95\%$ of the standard duration. Since the standard duration was 0.5~s, this yielded an initial test interval of $0.5 - 0.95 \times 0.5 = 0.025$~s. This value represents the shortest possible test interval used in the experiment.
-
-The starting value of the staircase ($\Delta$) was set such that the resulting change in duration corresponded to approximately 475 ms for both auditory and visual cues. This ensured that the initial difference was clearly perceptible for participants.
+Each staircase had 70 trials in the unimodal tasks and 51 trials in the main experiment. There, it continued across the three parts, but each part started again with the 80-ms step. We also included easy trials with a very short (50~ms; 100~ms in the visual task) or very long (2000~ms) test to better estimate the lapse rate \citep{prins2012psychometric}: 20 for each unimodal condition and \rcnc{192} in the main experiment.
 
 \subsection{Data analysis}
 
-The log-normal observer model is well suited for duration judgments, as it naturally captures scalar variability consistent with Weber's law and constrains duration estimates to be positive \citep{haigh2021role}. The psychometric function included three parameters: a lapse rate ($\lambda$), capturing stimulus-independent response errors, a sensory-noise parameter ($\sigma_v$ for the visual task and $\sigma_{a,l}$ and $\sigma_{a,h}$ for the low and high auditory-noise conditions), reflecting the uncertainty in sensory encoding in log-duration space (a smaller value of $\sigma$ corresponds to a steeper psychometric function) and a bias term ($\mu$).
+We removed trials in which a video frame was dropped or mistimed (\rcnc{0.4\%} of the trials).
+
+The log-normal observer model is well suited for duration judgments, as it naturally captures scalar variability consistent with Weber's law and constrains duration estimates to be positive \citep{haigh2021role}. The psychometric function included three parameters: a lapse rate ($\lambda$), capturing stimulus-independent response errors, a sensory-noise parameter ($\sigma$), reflecting the uncertainty in sensory encoding in log-duration space (a smaller value of $\sigma$ corresponds to a steeper psychometric function) and a bias term ($\mu$).
 
 Under this model, the probability of judging the test interval as longer than the standard is given by
 \begin{equation}
 P(\text{``test longer''}) = \frac{\lambda}{2} + (1-\lambda)\,
-\Phi\!\left(\frac{\log(t_t)-\log(t_s)-\mu}{\sigma}\right),
+\Phi\!\left(\frac{\log(s_t)-\log(s_s)-\mu}{\sigma}\right),
 \end{equation}
-where $t_t$ and $t_s$ denote the test and standard durations, respectively, and $\Phi$ is the standard normal cumulative distribution function.
+where $s_t$ and $s_s$ denote the test and standard durations, respectively, and $\Phi$ is the standard normal cumulative distribution function. Here, $\sigma$ combines the noise of both intervals. In the unimodal tasks, if both are equally noisy, the sensory noise of a single interval is $\sigma/\sqrt{2}$. The sensory-noise parameters of the models ($\sigma_v$ for vision, and $\sigma_{a,l}$ and $\sigma_{a,h}$ for the low and high auditory-noise conditions) refer to a single interval.
 
-We did not include a bias parameter (i.e., $\mu=0$) for fitting the unimodal experiments. In a symmetric two-interval, forced-choice (2IFC) design, any additive bias in perceived log-duration would affect both the standard and test intervals equally and therefore cancel in the comparison. Consequently, when  the standard ($t_s$) and the test ($t_t$) durations are identical, the model predicts $P(\text{``test longer''}) = 0.5$ by symmetry, and the bias term is inappropriate. 
+We converted the bias term to the point of subjective equality (PSE), i.e., the test duration that is perceived as equal to the standard, and to the PSE shift in milliseconds:
+\begin{equation}
+\text{PSE} = s_s\, e^{\mu},
+\qquad
+\text{PSE shift} = \text{PSE} - s_s.
+\label{PSE_eq}
+\end{equation}
+A positive PSE shift means that the standard was perceived as longer than a test of the same duration.
 
-We conducted all analyses on the raw log-space sensory-noise estimates ($\sigma_v$, $\sigma_{a,l}$ and $\sigma_{a,h}$). However, for reporting purposes we converted these to just noticeable differences (JNDs) in milliseconds, defined as the minimum duration increment required to reach 75\% on the lapse-free component of the fitted psychometric function, and then to Weber fractions. Thus, although the lapse rate ($\lambda$) was estimated in the psychometric fits, the $\sigma$-to-JND conversion below reports lapse-corrected sensory precision. Given a fitted value of $\sigma$, the JND at this lapse-free 75\% criterion is:
+We conducted all analyses of precision on the raw log-space sensory-noise estimates ($\sigma$). However, for reporting purposes we converted these to just-noticeable differences (JNDs) in milliseconds, defined as the minimum duration increment from the PSE required to reach 75\% on the lapse-free component of the fitted psychometric function:
 \begin{equation}
-\text{JND} = t_s \left( \exp\left(z_{75}\sigma\right) - 1 \right),
-\label{sigma2JND_eq}
+\text{JND} = \text{PSE}\left(e^{z_{75}\sigma} - 1\right),
+\label{JND_eq}
 \end{equation}
-where $z_{75} = \Phi^{-1}(0.75)$ is the inverse cumulative normal value corresponding to the 75\% point of the lapse-free cumulative normal. We then computed the Weber fraction as the proportional threshold:
-\begin{equation}
-\text{Weber fraction} = \frac{\text{JND}}{t_s}.
-\label{WF_eq}
-\end{equation}
+where $z_{75} = \Phi^{-1}(0.75)$. Because $\sigma$ is in log units, $e^{z_{75}\sigma}$ is the ratio of the test duration at the 75\% point to the PSE, and the equation converts this ratio to a difference in milliseconds.
+
+We estimated $\mu$ and $\sigma$ for each participant and condition using maximum likelihood. Each unimodal task had one lapse rate, and the main experiment had one for each auditory-noise level; lapse rates were limited to 10\%. We obtained 95\% confidence intervals from 1,000 parametric bootstrap samples.
+
+Duration judgments and their precision can also depend on whether the standard or the test comes first \citep{hellstrom2015time}. Presenting both orders equally often can cancel opposite shifts of the PSE, but if the PSE differs between the two orders, the pooled psychometric function becomes shallower. We therefore also fitted test-first and test-second trials separately, and included order effects in the models (see Computational models).
 
 \section{Results}
 
@@ -229,36 +206,26 @@ where $z_{75} = \Phi^{-1}(0.75)$ is the inverse cumulative normal value correspo
 
 % To characterize sensory precision, all participants completed two unimodal duration-discrimination tasks: one using auditory stimuli and the other using visual stimuli (Figure ~\ref{fig:unimodalTimelines}, for details see Methods and materials). For each task, we fitted log-normal psychometric functions to each participant's data using maximum-likelihood estimation. The log-normal observer model is more appropriate for duration data than cumulative Gaussian functions because it naturally incorporates Weber's law of scalar variability behavior and gives zero probability for negative durations, consistent with scalar timing theory. The psychometric model included three key parameters: lapse rate ($\lambda$), representing attentional lapses; discrimination parameter ($\sigma$), reflecting the steepness of the psychometric curve in log-space and duration sensitivity; and bias parameter ($\mu$), representing systematic over- or under-estimation of durations in log-space. In the log-normal model, the probability of judging the test duration as longer is given by: $$P(\text{``test longer''}) = \frac{\lambda}{2} + (1-\lambda) \cdot \Phi\left(\frac{\ln(t/s) - \mu}{\sigma}\right), $$ where $t$ and $s$ are test and standard durations, respectively, and $\Phi$ is the standard normal cumulative distribution function. In the unimodal experiments the bias parameter ($\mu$) was fixed at zero because, in our two interval forced choice (2IFC) design with randomized interval presentation, participants could not systematically bias their responses toward one interval over the other. Both the test and standard intervals were auditory stimuli of the same reliability (both high-noise or both low-noise). Thus participants can not have any bias towards perceiving one standard/test longer. Any bias would affect both test and standard stimuli equally and thus it makes sense to fix $\mu$ to zero. 
 
-To measure sensory precision, all participants completed two unimodal duration-discrimination tasks: one auditory and one visual (Figure~\ref{fig:unimodal_Timelines}; see Methods for details). For each task, we fit log-normal psychometric functions to individual participants' data using maximum-likelihood estimation. Figure~\ref{fig:unimodal_data_fits} shows the psychometric-function fits (Panel A) for the auditory (high/low noise) and visual conditions and the unimodal duration-discrimination thresholds (Weber fraction; Panel B).
+To measure sensory precision, all participants completed two unimodal duration-discrimination tasks: one auditory and one visual (Figure~\ref{fig:unimodal_Timelines}; see Methods for details). For each task, we fit log-normal psychometric functions to individual participants' data using maximum-likelihood estimation. Figure~\ref{fig:unimodal_data_fits} shows the psychometric-function fits (Panel A) for the auditory (high/low noise) and visual conditions and the unimodal duration-discrimination thresholds (JND; Panel B).
 
-\begin{figure}
+\begin{figure*}
     \centering
-    \includegraphics[width=1\linewidth]{assets/figures/psychometric_curves_publication.pdf}
+    \includegraphics[width=0.85\linewidth]{assets/figures/unimodal_results.pdf}
     \caption{\textbf{Unimodal visual and auditory duration-discrimination psychometric functions.}   
-     (\textbf{A}) Psychometric functions showing $p($``test longer''$)$ as a function of test duration, pooled across all participants and trials. Data points represent proportions calculated within duration bins; error bars indicate binomial standard errors. Solid lines show fitted log-normal psychometric functions. Red: low-noise auditory; black: visual; blue: high-noise auditory. Discrimination precision was highest for low-noise auditory, intermediate for visual, and lowest for high-noise auditory conditions. (\textbf{B}) Unimodal discrimination thresholds expressed as Weber fractions, derived from log-normal psychometric fits, for the low-noise auditory (red), visual (black), and high-noise auditory (blue) conditions. Each point represents an individual participant. Boxplots display the interquartile range (IQR; 25th--75th percentile), with the median indicated by the central line. Whiskers extend to the most extreme values within 1.5 $\times$ IQR of the first and third quartiles; values beyond this range are treated as outliers. Data points are horizontally jittered for visualization clarity.}
+     (\textbf{A}) Psychometric functions showing $p($``test longer''$)$ as a function of test duration, pooled across all participants and trials. Data points represent proportions calculated within duration bins; error bars indicate binomial standard errors. Solid lines show the average of the participants' fitted log-normal psychometric functions. Red: low-noise auditory; black: visual; blue: high-noise auditory. Median discrimination precision was highest for low-noise auditory, intermediate for visual, and lowest for high-noise auditory conditions. (\textbf{B}) Unimodal discrimination thresholds expressed as JNDs in milliseconds, derived from log-normal psychometric fits, for the low-noise auditory (red), visual (black), and high-noise auditory (blue) conditions. Each point represents an individual participant. Boxplots display the interquartile range (IQR; 25th--75th percentile), with the median indicated by the central line. Whiskers extend to the most extreme values within 1.5 $\times$ IQR of the first and third quartiles; values beyond this range are treated as outliers. Data points are horizontally jittered for visualization clarity. Brackets show the pairwise comparisons of $\sigma$ (**: $p < .01$; n.s.: not significant). (\textbf{C}) $\sigma$ of psychometric functions fitted separately to the trials with the test first (filled) and with the test second (open). Each line connects the two values of one participant. Each fit used about 80 trials, so the most extreme values are uncertain. (\textbf{D}) Same as (\textbf{C}), but for the PSE. A line that goes down means that the first interval seemed shorter than the second. The dashed line marks the 500-ms standard.}
     \label{fig:unimodal_data_fits}
-\end{figure}
+\end{figure*}
 
 %%%%
-The Friedman test and Wilcoxon signed-rank test analysis revealed significant effects of the auditory noise level on duration-discrimination precision. For the low- and high-noise auditory and visual conditions, the estimated Weber fractions were 0.18, 2.54, 0.42, respectively, with corresponding median JNDs of 92.5, 1271.8, and 212.7~ms. A Friedman test revealed a significant difference across conditions ($\chi^2(2) = 18.73, p < .001$; Figure~\ref{fig:unimodal_data_fits}), indicating that discrimination thresholds differed across the auditory (low- and high-noise) and visual conditions.
+The Friedman test and Wilcoxon signed-rank test analysis revealed significant effects of the auditory noise level on duration-discrimination precision. For the low- and high-noise auditory and visual conditions, the estimated median JNDs were 74, 179, and \rcnc{110}~ms, respectively. A Friedman test revealed a significant difference across conditions (\rcnc{$\chi^2(2) = 12.67, p = .002$}; Figure~\ref{fig:unimodal_data_fits}), indicating that discrimination thresholds differed across the auditory (low- and high-noise) and visual conditions.
 
-Pairwise comparisons were conducted using Wilcoxon signed-rank tests with Bonferroni correction ($\alpha = .0167$). $\sigma_{a,l}$ (low auditory-noise condition) was significantly lower than $\sigma_{a,h}$ (high auditory-noise condition; $W = 0$, $p < .001$). The value $W = 0$ indicates that, for every participant, the paired difference $\sigma_{a,h} - \sigma_{a,l}$ was positive, i.e., $\sigma_{a,l}$ was lower than $\sigma_{a,h}$ for all participants.  Moreover, $\sigma_{a,l}$ was significantly lower than $\sigma_v$ ($p < .001$). The difference between $\sigma_v$ and $\sigma_{a,h}$ was not significant after Bonferroni correction ($p = 0.18$).
+Pairwise comparisons of the $\sigma$ of the psychometric functions (the noise of both intervals; see Data analysis) were conducted using Wilcoxon signed-rank tests with Bonferroni correction ($\alpha = .0167$). $\sigma_{a,l}$ (low auditory-noise condition) was significantly lower than $\sigma_{a,h}$ (high auditory-noise condition; $W = 0$, $p = .004$). The value $W = 0$ indicates that, for every participant, the paired difference $\sigma_{a,h} - \sigma_{a,l}$ was positive, i.e., $\sigma_{a,l}$ was lower than $\sigma_{a,h}$ for all participants.  Moreover, \rcnc{$\sigma_v$ was significantly lower than $\sigma_{a,h}$ ($p = .008$). The difference between $\sigma_{a,l}$ and $\sigma_v$ was not significant after Bonferroni correction ($p = .07$)}.
 
-\subsection{Modality-specific duration biases}
+\subsection{Effects of presentation order}
 
-To estimate participants' inherent modality-specific biases in duration perception, we included a cross-modal duration-comparison task (Figure~\ref{fig:crossmodalDiag}). In this experiment, participants were presented with an auditory signal (embedded in continuous auditory noise) and a visual signal (a filled disk against an otherwise empty background). The presentation order of these stimuli was precued at the beginning of each mini-block of 10 trials. Participants reported which stimulus had the longer duration.
+In the unimodal tasks, we also fitted the trials with the test first and the trials with the test second separately (Figure~\ref{fig:unimodal_data_fits}C and D). Judgments tended to be more precise when the test came second, but the difference was significant only under high auditory noise, where $\sigma$ was lower with the test second for eight of the nine participants (Wilcoxon signed-rank test, $W = 1$, $p = .008$). In the low-noise auditory condition, $\sigma$ was lower with the test second for six participants ($p = .16$), and in the visual condition for \rcnc{six ($p = .16$)}.
 
-Psychometric fits revealed systematic biases in cross-modal judgments, with bias magnitude depending on auditory noise level (Figure~\ref{fig:crossModalData}). Under the low auditory-noise condition, the median point of subjective equality (PSE) shift was $-116$ ms, indicating that the auditory duration had to be physically shorter than the visual duration to be perceived as equal. A Wilcoxon signed-rank test confirmed that this shift differed significantly from zero ($W = 6, p = .014$). Under the high auditory-noise condition, the median PSE shift was $-73$ ms, indicating a reduced auditory bias. However, this shift did not differ significantly from zero. Together, these results indicate a reliable overestimation of auditory relative to visual duration in the low-noise condition, with a weaker bias under high auditory noise.
-
-Given the systematic modality-specific biases observed in the cross-modal task, we estimated each participant's subjective auditory--visual duration bias and compensated for it in the bimodal experiment. Specifically, we adjusted the visual duration by adding half of the measured bias to the onset and half to the offset of the visual duration. This procedure preserved audiovisual synchrony while ensuring that, in the absence of added conflict, auditory and visual components were perceptually matched in duration. 
-
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.85\linewidth]{assets/figures/psychometric_curves_crossmodal.pdf}
-  \caption{ \textbf{PSE shifts and psychometric curve fits for the cross-modal duration comparison.}  (\textbf{A})~Psychometric functions (dots) and model fits (solid lines), showing $p($``auditory test longer''$)$. Binary data were grouped into 7 equally-spaced bins between 0 and 1000~ms (error bars: SEM). For this plot we pooled the data across all participants then fit with log-normal cumulative distribution functions (parameters: $\lambda$: lapse rate; $\mu$: PSE, $\sigma$: log-space noise SD). Solid lines show fitted log-normal psychometric functions. (\textbf{B})~Point of subjective equality (PSE) shifts for the low-noise (red) and high-noise (blue) auditory conditions. Superimposed are the individual participant data points (horizontally jittered). The PSE shift is the difference between the standard duration (500~ms) and the auditory duration that is perceived as identical to the standard. 
-  }
-    \label{fig:crossModalData}
-\end{figure}
+Over both orders together, the median PSEs were close to the standard (498, 519, and \rcnc{501}~ms for low-noise auditory, high-noise auditory, and visual). For most participants, however, the PSE differed between the two orders, and not in the same direction for everyone. \rcnc{The first interval seemed shorter than the second for five participants and longer for three (the 95\% confidence interval of the difference between the two PSEs excluded zero in at least one condition)}. The models therefore allow the presentation order to change both the precision and the PSE (Eq.~\ref{eq:order}).
 
 \subsection{Main experiment: Cue-conflict effects}
 
@@ -273,7 +240,7 @@ To investigate how participants combined auditory and visual cues during duratio
     \label{fig:psychometric_conflict_fits}
 \end{figure}
 
-To quantify the results, we extracted the PSE from each psychometric curve and plotted it as a function of the conflict level (Figure~\ref{fig:conflict_pse}). Under the high auditory-noise condition, PSEs showed a nearly linear relationship with conflict magnitude. In contrast, under the low-noise condition, PSEs stayed close to zero, indicating reduced bias toward visual durations. The error bars reflect the standard error of the mean across the 11 participants. We quantified this effect by fitting a linear regression of PSE shift on signed cue-conflict level separately for each participant and auditory-noise condition. The resulting slopes were positive in both conditions (low noise: mean slope = 0.148~ms/ms, SEM = 0.048, $t(10) = 3.11$, $p = .011$; high noise: mean slope = 0.505~ms/ms, SEM = 0.083, $t(10) = 6.11$, $p < .001$). Slopes were significantly larger under high than low auditory noise (paired $t(10) = 5.65$, $p < .001$), indicating that auditory duration perception was systematically biased toward the visual duration, and that the strength of this bias was modulated by auditory cue reliability.
+To quantify the results, we extracted the point of subjective equality (PSE) from each psychometric curve and plotted it as a function of the conflict level (Figure~\ref{fig:conflict_pse}). Under the high auditory-noise condition, PSEs showed a nearly linear relationship with conflict magnitude. In contrast, under the low-noise condition, PSEs stayed close to zero, indicating reduced bias toward visual durations. The error bars reflect the standard error of the mean across the 11 participants. We quantified this effect by fitting a linear regression of PSE shift on signed cue-conflict level separately for each participant and auditory-noise condition. The resulting slopes were positive in both conditions (low noise: mean slope = 0.148~ms/ms, SEM = 0.048, $t(10) = 3.11$, $p = .011$; high noise: mean slope = 0.505~ms/ms, SEM = 0.083, $t(10) = 6.11$, $p < .001$). Slopes were significantly larger under high than low auditory noise (paired $t(10) = 5.65$, $p < .001$), indicating that auditory duration perception was systematically biased toward the visual duration, and that the strength of this bias was modulated by auditory cue reliability.
 
 \begin{figure}
     \centering
@@ -283,20 +250,31 @@ To quantify the results, we extracted the PSE from each psychometric curve and p
 \end{figure}
 
 \section{Computational models}
-To explain participants' behavior in the audiovisual duration-conflict task, we fit three models to the behavioral data. These models share the same encoding process but differ in decoding strategy. Below, we describe the models' encoding process, followed by the decoding stage.
+To explain participants' behavior in the audiovisual duration-conflict task, we fit three models to the behavioral data. These models share the same encoding process and the same effects of presentation order but differ in decoding strategy. Below, we describe the models' encoding process, followed by the decoding stage. Table~\ref{tab:model_parameters} lists the parameters of each model.
 
 \subsection{Sensory encoding}
-All models assume that internal representations of auditory and visual durations are noisy. To capture the Weber-like scaling of temporal uncertainty (scalar variability), we assume that durations are encoded in logarithmic space with additive Gaussian noise: 
+All models assume that internal representations of auditory and visual durations are noisy. To capture the Weber-like scaling of temporal uncertainty (scalar variability), we assume that durations are encoded in logarithmic space with additive Gaussian noise, which corresponds to multiplicative noise in linear time:
 
 \begin{equation}
 m_a \mid s_a \sim \mathcal{N}(\log s_a,\sigma_a^2), \qquad
 m_v \mid s_v \sim \mathcal{N}(\log s_v,\sigma_v^2).
 \end{equation}
 
-\noindent Here, $s_a$ and $s_v$ denote stimulus durations in linear time units, whereas $m_a$ and $m_v$ represent internal measurements in log-duration space. Because encoding noise is Gaussian in log space, the implied distribution of internal measurements expressed in linear time is log-normal. This formulation naturally produces scalar variability, such that uncertainty scales proportionally with stimulus duration. Scalar variability is a characteristic feature of perception of time and motivates this log-duration encoding. Thus, both encoding and decoding are performed in log-duration space \citep{killeen1987optimal, wittmann2009inner,ren2020ensemble}.
+\noindent Here, $s_a$ and $s_v$ denote stimulus durations in linear time units, whereas $m_a$ and $m_v$ represent internal measurements in log-duration space. The parameters $\sigma_a$ (either $\sigma_{a,l}$ or $\sigma_{a,h}$, depending on the auditory-noise level) and $\sigma_v$ are the sensory noise of a single interval. Because encoding noise is Gaussian in log space, the implied distribution of internal measurements expressed in linear time is log-normal. This formulation naturally produces scalar variability, such that uncertainty scales proportionally with stimulus duration. Scalar variability is a characteristic feature of perception of time \citep{gibbon1977scalar} and motivates this log-duration encoding. Thus, both encoding and decoding are performed in log-duration space \citep{killeen1987optimal, wittmann2009inner,ren2020ensemble}.
+
+\subsection{Presentation order}
+Duration judgments can depend on which interval comes first. As in earlier models of two-interval tasks \citep{dyjas2012trial,hellstrom2015time}, we assume that the measurements of the first interval have changed by the time they are compared with the second interval. Each measurement is pulled toward the standard duration ($s_s=500$~ms) and shifted by a constant:
+\begin{align}
+m_a' &= g_a m_a + (1-g_a)\log s_s + b_a, \notag\\
+m_v' &= g_v m_v + (1-g_v)\log s_s + b_v.
+\label{eq:order}
+\end{align}
+With $g=1$ and $b=0$ for both modalities, the order has no effect. A value of $g$ below 1 makes judgments less precise when the test comes first than when it comes second. The shift $b$ is a constant bias: with $b>0$ a 500-ms interval seems longer when it comes first, and with $b<0$ it seems shorter, so the PSE shifts in opposite directions for the two orders. Without $g$ and $b$, the models would mistake these differences between the two orders for sensory noise. The choice of $s_s$ as the reference does not restrict the model, because $b$ can compensate for any other reference duration.
 
 \subsection{Decoding strategy}
-While all tested models share the same encoding process, they differ in how encoded information is integrated and read out across sensory modalities. We consider three classes of integration and decision strategies: forced fusion, causal inference, and heuristic cue selection. We describe each of the three models next.  
+While all models share the same encoding process, they differ in how encoded information is integrated and read out across sensory modalities. We consider three classes of integration and decision strategies: forced fusion, causal inference, and heuristic cue selection.
+
+Let $s_{\min}$ and $s_{\max}$ denote the lower and upper physical-duration bounds used by the models (50 and 2000~ms, the shortest and longest test durations). Because inference is performed in log-duration space, the models use a bounded uniform prior over $[t_{\min},t_{\max}]$, where $t_{\min}=\log s_{\min}$ and $t_{\max}=\log s_{\max}$. All models use the Bayes least-squares (BLS) estimate, that is, the posterior mean under squared-error loss. To clearly show the effects of the prior, we used this estimate rather than the maximum a posteriori (MAP) estimate.
 
 % 
 % start with fusion/integration model, followed by causal inference model, then by all heuristic models
@@ -304,80 +282,57 @@ While all tested models share the same encoding process, they differ in how enco
 \subsection{Forced fusion (Optimal cue integration)}
 The forced-fusion model assumes that observers integrate auditory and visual signals for the auditory-duration judgment regardless of cue-conflict magnitude. Moreover, the integration is optimal, with each cue weighted by its reliability (Eq.~\ref{eq:forced_fusion}). 
 
-This model can be viewed as assuming that the probability that the two cues originate from the same source is 100\%, so cues are always integrated regardless of cue-conflict magnitude. 
+This model can be viewed as assuming that the probability that the two cues originate from the same source is 100\%.
 
 \subsection{Causal-inference model}
 The Bayesian causal-inference model assumes that the observer first infers whether the auditory and visual cues arise from a common source by computing the posterior probability of a common source given the two cues' sensory measurements:
-\begin{align}
-p(C = 1 \mid m_a, m_v),
-\label{eq:pc}
-\end{align}
-where $C = 1$ denotes a common cause. The observer then forms a posterior over the task-relevant variable (here, the auditory stimulus duration $s_a$) by averaging over two posteriors. The observer's posterior distribution over auditory duration is given by:
-\begin{align}
-p(s_a \mid m_a, m_v)
-= {}& p(C = 1 \mid m_a, m_v)\,
-      p(s_a \mid m_a, m_v,C=1) \notag\\
-&+ p(C = 2 \mid m_a, m_v)\,
-   p(s_a \mid m_a,C=2),
-\label{eq:auditory_bimodal_estimate}
-\end{align}
-in which $p(C = 2 \mid m_v, m_a)$ indicates the posterior probability of separate causes. $p(s_a \mid m_v, m_a, C=1)$ and $p(s_a \mid m_a,C=2)$ specify the posteriors over $s_a$ under each causal scenario. The posterior probability of common cause is computed as:
-
 \begin{equation}
-\begin{split}
 p(C=1 \mid m_a, m_v)
 =
 \frac{
 p(m_a, m_v \mid C=1)\, p_c
 }{
 \begin{aligned}
-&p(m_a, m_v \mid C=1)\, p_c + p(m_a, m_v \mid C=2)\, (1 - p_c)
+&p(m_a, m_v \mid C=1)\, p_c\\
+&\quad + p(m_a, m_v \mid C=2)\, (1 - p_c)
 \end{aligned}
-}.
-\end{split}
+},
 \label{eq:posterior_common_cause}
 \end{equation}
+where $C = 1$ denotes a common cause and $C = 2$ separate causes. This model includes the prior probability of common cause, $p_c$, which is fitted to the data and is the same for both auditory-noise levels. Likelihoods under the common-cause and separate-causes hypotheses are computed by marginalizing over the latent true stimulus durations using the bounded prior, following the standard formulation of Bayesian causal inference \citep{kording2007causal}. Full expressions and analytical derivations are provided in the \hyperref[app:appendix]{Appendix}, specifically in \hyperref[causal_inf_equations]{the Bayesian causal-inference model subsection}.
 
-This model includes the prior probability of common cause, $p_c$, which is fitted to the data. Likelihoods under the common-cause and separate-causes hypotheses are computed by marginalizing over the latent true stimulus durations using a bounded prior, following the standard formulation of Bayesian causal inference \citep{kording2007causal}. Full expressions, choice of prior distribution, and analytical derivations are provided in the \hyperref[app:appendix]{Appendix}, specifically in \hyperref[causal_inf_equations]{the Bayesian causal-inference model subsection}.
-
-Let $s_{\min}$ and $s_{\max}$ denote the lower and upper physical-duration bounds used by the model. Because inference is performed in log-duration space, the model uses a bounded uniform prior over $[t_{\min},t_{\max}]$, where $t_{\min}=\log s_{\min}$ and $t_{\max}=\log s_{\max}$. These bounds provide finite support for the latent log-duration variable.
-
-Here, the model assumes that participants infer the stimulus duration based on the inferred causal relationship between the cues presented in the trial. The observer first infers the posterior probability that both cues originate from a common cause by computing $p(C = 1 \mid m_a, m_v)$. Under this model, observers compute two estimates of the auditory stimulus duration, one based on the common-cause scenario that relies on both the auditory and visual measurements, and another for the separate-causes scenario based on the auditory measurement alone. For each scenario, the model uses the Bayes least-squares (BLS) estimate, that is, the posterior mean under squared-error loss. The final auditory duration estimate is a weighted average of these two estimates, given by:
+Under this model, observers compute two estimates of the auditory stimulus duration, one based on the common-cause scenario that relies on both the auditory and visual measurements, and another for the separate-causes scenario based on the auditory measurement alone. The final auditory duration estimate is a weighted average of these two estimates, given by:
 \begin{align}
 \hat S_{a}
-= {}& p(C=1 \mid m_a,m_v)\,\hat S_{a,C=1}
-+ \bigl(1 - p(C=1 \mid m_a,m_v)\bigr)\,
+= {}& p(C=1 \mid m_a,m_v)\,\hat S_{a,C=1} \notag\\
+&+ \bigl(1 - p(C=1 \mid m_a,m_v)\bigr)\,
    \hat S_{a,C=2},
 \label{eq:estimate_model_avg}
 \end{align}
-where $\hat S_{a,C=1}$ and $\hat S_{a,C=2}$ denote the posterior-mean estimates of the auditory stimulus under the common-cause and separate-causes assumptions, respectively. Because the latent-duration prior has bounded uniform (boxcar) support, the posterior distributions are truncated Gaussian distributions. To clearly show the effects of the prior, we assumed a Bayes least-squares observer (using the mean of the posterior as the estimate) rather than a maximum a posteriori estimator (see Appendix for details).
-The above computation yields an internal estimate of auditory duration for a single interval. In the present two-interval forced-choice task, the same inference process is applied independently to the standard and test intervals, producing estimates $\hat S_{\mathrm{std}}$ and $\hat S_{\mathrm{test}}$. The observer then compares the estimated durations of the test and standard intervals and responds ``test longer'' whenever
-\begin{equation}
-\hat S_{\mathrm{test}} > \hat S_{\mathrm{std}}.
-\end{equation}
+where $\hat S_{a,C=1}$ and $\hat S_{a,C=2}$ denote the posterior-mean estimates of the auditory stimulus under the common-cause and separate-causes assumptions, respectively.
+
+\subsection{Probabilistic cue switching}
+We also considered a probabilistic cue-switching model, in which observers base each estimate on either the auditory or the visual cue. Instead of computing posterior probabilities of causal structure, this heuristic strategy selects a single cue stochastically, independently in each interval. In auditory-noise condition $j\in\{l,h\}$, the estimate of an interval is based solely on the visual measurement with probability $p_{v,j}$ and solely on the auditory measurement with probability $1-p_{v,j}$. Thus, the model includes separate probabilities of selecting the visual cue, $p_{v,l}$ and $p_{v,h}$, for the low- and high-auditory-noise conditions, respectively. Despite its simplicity, the switching strategy can reproduce cue-integration--like patterns when responses are averaged across trials.
+
+\subsection{Response probability}
+The above computations yield an internal estimate of auditory duration for a single interval. In the present two-interval forced-choice task, the same process is applied independently to the standard and test intervals, producing estimates $\hat S_{\mathrm{std}}$ and $\hat S_{\mathrm{test}}$. The observer then compares the estimated durations of the test and standard intervals and responds ``test longer'' whenever $\hat S_{\mathrm{test}} > \hat S_{\mathrm{std}}$.
 
 From the modeler's perspective, the predicted response probability is obtained by marginalizing over the noisy sensory measurements:
-\begin{equation}
-P(\text{``test longer''}\mid S_{\mathrm{test}},S_{\mathrm{std}})
-=
-\int \int
-\mathbb{I}
-\!\left[
+\begin{align}
+&P(\text{``test longer''}\mid S_{\mathrm{test}},S_{\mathrm{std}}) \notag\\
+&\quad = \int\!\!\int
+\mathbb{I}\!\left[
 \hat S_{\mathrm{test}}(m_{\mathrm{test}})
 -
 \hat S_{\mathrm{std}}(m_{\mathrm{std}})
 >0
-\right]
-p(m_{\mathrm{test}}\mid S_{\mathrm{test}})
+\right] \notag\\
+&\qquad\; p(m_{\mathrm{test}}\mid S_{\mathrm{test}})\,
 p(m_{\mathrm{std}}\mid S_{\mathrm{std}})
 \,dm_{\mathrm{test}}\,dm_{\mathrm{std}},
-\end{equation}
-where $\mathbb{I}[\cdot]$ denotes the indicator function.
-
-In practice, this probability is approximated using Monte Carlo simulation by repeatedly sampling noisy measurements for the test and standard intervals, applying the model-specific decoding rule, and computing the proportion of samples for which the decoded test duration exceeded the decoded standard duration.
-
-\subsection{Probabilistic cue switching}
-We also considered a probabilistic cue-switching model, in which observers based their decision on either the auditory or the visual cue on each trial (see Methods). Instead of computing posterior probabilities of causal structure, this heuristic strategy selects a single cue stochastically. In auditory-noise condition $j\in\{l,h\}$, the decision is based solely on the visual estimate with probability $p_{v,j}$ and solely on the auditory estimate with probability $1-p_{v,j}$. Thus, the model includes separate visual-selection probabilities of selecting the visual cue, $p_{v,l}$ and $p_{v,h}$, for the low- and high-auditory-noise conditions, respectively. Despite its simplicity, the switching strategy can reproduce cue-integration--like patterns when responses are averaged across trials.
+\label{eq:response_probability}
+\end{align}
+where $\mathbb{I}[\cdot]$ denotes the indicator function, $S=(s_a,s_v)$ stands for the auditory and visual durations of an interval, and $m=(m_a,m_v)$ for their measurements. In the first interval, the measurements are changed as in Eq.~\ref{eq:order}. For cue switching, the probability is also averaged over the cue chosen in each interval. The observer guesses on a proportion $\lambda$ of the trials (lapses), so the predicted probability becomes $\lambda/2+(1-\lambda)\,P(\text{``test longer''}\mid S_{\mathrm{test}},S_{\mathrm{std}})$.
 
 \subsection{Modeling results}
 
@@ -406,11 +361,11 @@ We also examined whether the models captured the sensitivity. The fit value of $
 \end{figure}
 
 \subsection{Model fitting and model comparison}
-All models have a lapse-rate ($\lambda$) parameter, two auditory duration-noise parameters (one for each auditory-noise condition: $\sigma_{a,l}$ and $\sigma_{a,h}$), and one visual duration-noise parameter ($\sigma_{v}$). For models that incorporate causal inference, there is an additional parameter ($p_c$), which captures the prior probability of a common source. For the probabilistic cue-switching model, there are two additional parameters ($p_{v,l}$ and $p_{v,h}$) that specify the probability of switching (i.e., relying on vision rather than audition) in each of the two auditory-noise conditions.
+All models have a lapse-rate ($\lambda$) parameter, two auditory duration-noise parameters (one for each auditory-noise condition: $\sigma_{a,l}$ and $\sigma_{a,h}$), one visual duration-noise parameter ($\sigma_{v}$), and four parameters for the effects of presentation order ($g_a$, $b_a$, $g_v$, and $b_v$; Eq.~\ref{eq:order}). For models that incorporate causal inference, there is an additional parameter ($p_c$), which captures the prior probability of a common source. For the probabilistic cue-switching model, there are two additional parameters ($p_{v,l}$ and $p_{v,h}$) that specify the probability of switching (i.e., relying on vision rather than audition) in each of the two auditory-noise conditions.
 
-We fit each model to each participant's data (from the two auditory-noise conditions jointly) using maximum-likelihood estimation. For each model, we computed the predicted probability of responding ``test longer'' for every stimulus condition via Monte Carlo simulation. Specifically, on each simulated trial, we drew noisy internal measurements of auditory and visual durations from the encoding model, applied the model's integration or decision rule to produce an estimate of the auditory stimulus, and then determined whether the test estimate was longer than the standard estimate. For each condition, that is, for each combination of auditory test duration, standard duration, cue conflict, and noise level, we simulated 3000 Monte Carlo trials (i.e., repeated draws of internal sensory measurements). For each Monte-Carlo trial we generated samples of the auditory and visual internal measurements according to the model's encoding-noise assumptions and determined the model's response for that trial. The predicted response probability for each condition was computed as the proportion of simulated trials for that condition for which the model observer judged the test duration as longer. The log-likelihood of each model was then computed using the binomial likelihood of the observed responses given the predicted probabilities across all conditions. Parameter bounds were chosen based on plausible ranges for sensory noise and lapse rates. The physical bounds $s_{\min}$ and $s_{\max}$ were fixed to the minimum and maximum test durations for each participant. Thus, the log-normal models applied the bounded uniform prior over the corresponding log-space interval $[\log s_{\min},\log s_{\max}]$. Parameters were estimated by minimizing the negative log-likelihood using Bayesian Adaptive Direct Search \citep{acerbi2017practical}. To reduce the risk of local minima, the optimization was repeated from 10 random initial parameter values.
+We fit each model to each participant's data (from the unimodal tasks and the two auditory-noise conditions of the bimodal task jointly) using maximum-likelihood estimation. For each model, we computed the predicted probability of responding ``test longer'' for every stimulus condition via numerical integration (Eq.~\ref{eq:response_probability}). Specifically, for each interval, we took the distribution of the noisy internal measurements of auditory and visual durations from the encoding model, applied the model's integration or decision rule to produce the distribution of the estimate, and then determined the probability that the test estimate was longer than the standard estimate. We did this for each condition, that is, for each combination of task, test duration, cue conflict, noise level, and presentation order. The log-likelihood of each model was then computed using the binomial likelihood of the observed responses given the predicted probabilities across all conditions. Parameter bounds were chosen based on plausible ranges for sensory noise (0.01--4 log units), lapse rates (0--0.2), and the effects of presentation order (0.05--1 for $g$ and $\pm2.3$ log units for $b$). The physical bounds $s_{\min}$ and $s_{\max}$ were fixed to the minimum and maximum test durations (50 and 2000~ms) for each participant. Parameters were estimated by minimizing the negative log-likelihood using Bayesian Adaptive Direct Search \citep{acerbi2017practical}. To reduce the risk of local minima, the optimization was repeated from six different sets of initial parameter values.
 
-Sensory-noise parameters were fitted using the data from the bimodal task, because effective noise may differ between unimodal and bimodal contexts due to attentional allocation and cross-modal interactions \citep{badde2020modality}. To ensure robustness, we also evaluated all models using sensory-noise parameters estimated using the psychometric function fits to the unimodal-task data. The results using these parameter estimates were qualitatively consistent (Figure~\ref{fig:AppendixConflictPSE_unimodal_fits}).
+Sensory-noise parameters, the lapse rate, and the order effects had the same values in the unimodal and bimodal tasks. However, effective noise may differ between unimodal and bimodal contexts due to attentional allocation and cross-modal interactions \citep{badde2020modality}. To ensure robustness, we also evaluated all models with sensory noise that could differ between the unimodal and bimodal tasks. The results were qualitatively consistent: \rcnc{forced fusion again fit worst overall, but the advantage of cue switching over causal inference was smaller or absent} (see Appendix, \hyperref[app:separate_noise]{Sensory noise in the unimodal and bimodal tasks}).
 
 %%% Changed this paragraph
 We evaluated model performance using the Akaike Information Criterion (AIC) at the individual participant level. Consistent with the observation that all models captured the data reasonably well (Figure~\ref{fig:pseConflictModel}), model comparison revealed only small differences in fit quality across integration strategies.
@@ -453,7 +408,7 @@ This lack of separation under free sensory noise is not an artifact of Monte-Car
 
 % Reproducibility: modelComparisonTable_threeModels.ipynb, section 6 (Random-effects Bayesian model selection); prints E[r], XP, PXP, BOR; figures pxp_threeModels_freeSigma.pdf / pxp_threeModels_unimodalSigma.pdf.
 
-We complemented these criteria with random-effects Bayesian model selection, which estimates the frequency of each model in the population and is robust to outlying participants \citep{stephan2009bayesian,rigoux2014bayesian}. Probabilistic cue switching was the most frequent model under both assumptions about sensory noise, with an estimated model frequency of $0.65$ and an exceedance probability of $0.93$ under fixed sensory noise, and $0.46$ (exceedance probability $0.68$) under free sensory noise. Consistent with the small $\Delta$AIC differences, however, the Bayesian omnibus risk was high ($0.87$ and $0.77$, respectively), indicating that the candidate models cannot be confidently separated at the group level; the protected exceedance probabilities were correspondingly modest (approximately $0.41$ for cue switching in both analyses).
+We complemented the AIC with random-effects Bayesian model selection, which estimates the frequency of each model in the population and is robust to outlying participants \citep{stephan2009bayesian,rigoux2014bayesian}. We approximated the log evidence of each model for each participant by $-\mathrm{AIC}/2$ and used a uniform prior over the model frequencies. Probabilistic cue switching was the most frequent model under both assumptions about sensory noise, with an estimated model frequency of $0.65$ and an exceedance probability of $0.93$ under fixed sensory noise, and $0.46$ (exceedance probability $0.68$) under free sensory noise. Consistent with the small $\Delta$AIC differences, however, the Bayesian omnibus risk was high ($0.87$ and $0.77$, respectively), indicating that the candidate models cannot be confidently separated at the group level; the protected exceedance probabilities were correspondingly modest (approximately $0.41$ for cue switching in both analyses).
 %%% --- end added section ---
 
 \begin{figure}[H]
@@ -542,140 +497,60 @@ This work was supported by NIH grant EY08266 and the NYUAD Center for Brain and 
 \subsection{Model parameters}
 \begin{table}[H]
 \centering
-\caption{Model parameter descriptions}
+\caption{Model parameters}
 \label{tab:model_parameters}
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{l c c c c c}
 \toprule
-\textbf{Model} & \textbf{Lapse} & \textbf{Sensory} & \textbf{Prior} & \textbf{Other} & \textbf{Total} \\
- & \textbf{Rates} & \textbf{Noise} & \textbf{$p_c$} & \textbf{Params} & \textbf{$n$} \\
+\textbf{Model} & \textbf{Lapse} & \textbf{Sensory} & \textbf{Order} & \textbf{Other} & \textbf{Total} \\
+ & \textbf{rate} & \textbf{noise} & \textbf{effects} & \textbf{params} & \textbf{$n$} \\
 \midrule
-Forced fusion & 1 & 3 & -- & -- & 4\\
-Causal inference & 1 & 3 & \ding{51} & -- & 5\\
-Probabilistic cue switching & 1 & 3 & --& $p_{v,l},p_{v,h}$& 6\\
+Forced fusion & 1 & 3 & 4 & -- & 8\\
+Causal inference & 1 & 3 & 4 & $p_c$ & 9\\
+Cue switching & 1 & 3 & 4 & $p_{v,l},p_{v,h}$ & 10\\
 \bottomrule
 \end{tabular}
 
 \vspace{0.5em}
 \footnotesize
-\textit{Note.} Sensory-noise parameters $\sigma_{a,l}$, $\sigma_{a,h}$, and $\sigma_v$ represent auditory (low and high noise) and visual standard deviations in log space. Prior parameter $p_c$ is the prior probability of common cause. Other parameters $p_{v,l}$ and $p_{v,h}$ are the switching-probability parameters in low and high auditory noise for the probabilistic cue-switching model.
+\textit{Note.} Sensory-noise parameters $\sigma_{a,l}$, $\sigma_{a,h}$, and $\sigma_v$ represent auditory (low and high noise) and visual standard deviations in log space for a single interval. The order effects have the parameters $g_a$ and $b_a$ for the auditory and $g_v$ and $b_v$ for the visual measurements of the first interval (Eq.~\ref{eq:order}). Prior parameter $p_c$ is the prior probability of common cause. Other parameters $p_{v,l}$ and $p_{v,h}$ are the switching-probability parameters in low and high auditory noise for the probabilistic cue-switching model. The lapse rate, sensory noise, and order effects are shared by the unimodal tasks and the main experiment.
 \end{table}
 
 \subsection{Task formulations}
-This section provides the mathematical formulations for the psychometric models used in each experimental task. We describe how duration estimates arise from noisy sensory measurements and how observers make comparison judgments.
+This section provides the mathematical formulation of the models. We describe how duration estimates arise from noisy sensory measurements and how observers make comparison judgments.
 
 \subsubsection{Unimodal duration discrimination}
 
-In the unimodal tasks (auditory-only or visual-only), participants compared the durations of two sequentially presented stimuli: a standard stimulus with fixed duration (500 ms) and a test stimulus with variable duration determined by an adaptive staircase. The participant decides which interval was longer by comparing internal estimates of each duration.
+In the unimodal tasks, participants compared the durations of a standard ($s_s=500$~ms) and a test ($s_t$). The participant decides which interval was longer by comparing internal estimates of each duration, $\hat{s}_s$ and $\hat{s}_t$.
 
 % \begin{equation}
 % P(\text{``test longer''}) = P(\hat{s}_t > \hat{s}_s| s_t, s_s) = P(\hat{s}_t - \hat{s}_s > 0).
 % \end{equation}
 
-\textit{Sensory encoding in log-space}
-
-To capture Weber-like scaling of temporal uncertainty (scalar variability), we assume that duration is encoded in logarithmic space and corrupted by additive Gaussian noise. Each duration measurement $m$ is drawn from a Gaussian distribution centered on the log-transformed true stimulus duration:
+As in the main text, each duration measurement $m$ is drawn from a Gaussian distribution centered on the log-transformed true stimulus duration:
 \begin{equation}
 m \sim \mathcal{N}(\log s, \sigma^2).
 \end{equation}
-Under this encoding, measurements converted back to physical time are log-normally distributed, such that the standard deviation of perceived duration increases proportionally to the true duration.
-
-%%%
-
-\paragraph{Bayesian decoding (Gaussian prior case)}
-
-We describe the form of the posterior estimate under the assumption that log duration has a Gaussian prior, as this derivation underlies the precision-weighted combination used in all subsequent models. 
-Let the measurement model be
-\begin{equation}
-m \sim \mathcal{N}(\log s, \sigma^2),
-\label{eq:likelihood}
-\end{equation}
-and assume a Gaussian prior over log-duration,
-\begin{equation}
-\log s \sim \mathcal{N}(\mu_p, \sigma_p^2).
-\label{eq:prior}
-\end{equation}
-
-Under these assumptions, the posterior over log-duration is Gaussian. Throughout this paper we use \emph{precision} (inverse variance) to simplify expressions involving reliability weighting.  We write $J = 1/\sigma^2$ for the sensory precision and $J_p = 1/\sigma_p^2$ for the prior precision; more generally, $J_x \equiv 1/\sigma_x^2$ for any subscripted variance. The posterior mean (optimal estimator under squared-error loss in log-duration space) is then
-\begin{equation}
-\hat{s}
-=
-\frac{J}{J + J_p} \, m
-+
-\frac{J_p}{J + J_p} \, \mu_p,
-\label{eq:posterior_mean}
-\end{equation}
-which can be written compactly as
-\begin{equation}
-\hat{s}
-=
-w\, m + (1-w)\,\mu_p,
-\qquad
-w = \frac{J}{J + J_p},
-\label{eq:posterior_weight}
-\end{equation}
-and the variance of the posterior is
-\begin{equation}
-\sigma_{\hat{s}}^2 = \frac{1}{J + J_p}.
-\label{eq:posterior_var}
-\end{equation}
-Here, all quantities ($m$, $\hat{s}$, $\mu_p$, $\sigma^2$, $\sigma_p^2$) are in log-duration space.
-
-For the standard and test intervals, the posterior means are
-\begin{align}
-\hat{s}_s &= w\, m_s + (1-w)\,\mu_p,
-\label{eq:posterior_standard} 
-\end{align}
-\begin{align}
-\hat{s}_t &= w\, m_t + (1-w)\,\mu_p.
-\label{eq:posterior_test}
-\end{align}
-This formulation assumes that inference is performed in log-duration space, where sensory noise is Gaussian. For the Gaussian-prior example above, the posterior is Gaussian and its mean and mode coincide. The implemented models, however, use a bounded uniform prior and a BLS readout; consequently, the relevant estimate is the mean of the resulting truncated-normal posterior, as derived below.
-
-\paragraph{Difference in posterior estimates}
-
-The difference between the two posterior estimates is therefore
-\begin{equation}
-\hat{s}_t - \hat{s}_s
-=
-w\,(m_t - m_s).
-\label{eq:posterior_difference}
-\end{equation}
-Because the same prior is applied to both intervals, the prior mean $\mu_p$ cancels out in the comparison. The prior thus acts symmetrically, compressing perceived differences toward zero by the factor $w < 1$, a form of regression toward the mean.
-
 \paragraph{Decision rule}
 
-Decisions are based on the comparison of posterior estimates, such that the observer concludes that the test is longer when $\hat{s}_t > \hat{s}_s$. Under the assumptions above, the posterior difference reduces to Eq.\ref{eq:posterior_difference}, so that the decision is equivalent to comparing the measurements directly, i.e., determining whether $m_t - m_s> 0$. From the modeler's perspective, the response probability is obtained by marginalizing over the measurement noise. Because $m_t$ and $m_s$ are independent random Gaussian variables with equal variance $\sigma^2$, their difference follows
-\begin{equation}
-m_t - m_s
-\sim
-\mathcal{N}\!\left(
-\log s_t - \log s_s,
-\, 2\sigma^2
-\right).
-\end{equation}
-
-Therefore,
-\begin{equation}
-P(\text{conclude test is longer} \mid s_t, s_s)
-=
+The observer concludes that the test is longer when $\hat{s}_t > \hat{s}_s$. The BLS estimate under the bounded uniform prior increases with the measurement, and it uses the same prior and $\sigma$ in both intervals. The decision is therefore equivalent to comparing the measurements directly. In the first interval, the measurement is changed as described in Eq.~\ref{eq:order}. Because the measurements of the two intervals are independent random Gaussian variables, with variance $g^2\sigma^2$ in the first interval and $\sigma^2$ in the second, the probabilities of concluding that the test is longer are
+\begin{align}
+P_{\text{test first}}
+&=
 \Phi\!\left(
-\frac{\log(s_t/s_s)}{\sqrt{2}\sigma}
+\frac{g\log(s_t/s_s)+b}{\sigma\sqrt{1+g^2}}
+\right), \notag\\
+P_{\text{test second}}
+&=
+\Phi\!\left(
+\frac{\log(s_t/s_s)-b}{\sigma\sqrt{1+g^2}}
 \right),
-\end{equation}
-where $\Phi(\cdot)$ denotes the cumulative distribution function of the standard normal distribution.
-%%%
+\label{eq:unimodal_order}
+\end{align}
+where $\Phi(\cdot)$ denotes the cumulative distribution function of the standard normal distribution, and $g$ and $b$ are the parameters of the modality. The PSE is thus $s_s e^{-b/g}$ when the test comes first and $s_s e^{b}$ when it comes second, and the psychometric function is steeper by a factor of $1/g$ when the test comes second.
 
 \paragraph{Psychometric function}
-Because test and standard are presented in random order, the psychometric function cannot have observer bias. However, we do allow for occasional lapses, including a lapse rate $\lambda$ to account for them. The psychometric function used for the unimodal fits is thus:
-\begin{equation}
-P(\text{respond ``test longer''}) = \frac{\lambda}{2} + (1-\lambda) \cdot \Phi\left( \frac{\log s_t - \log s_s}{\sqrt{2}\sigma} \right).
-\end{equation}
-
-\subsubsection{Cross-modal duration comparison}
-
-To quantify modality-specific biases in duration perception, participants completed a cross-modal duration-comparison task in which they judged whether an auditory or visual interval appeared longer. Responses were fit with cumulative log-normal psychometric functions using maximum-likelihood estimation.
-
-The point of subjective equality (PSE; parameter $\mu$) quantified the modality-specific duration bias, corresponding to the physical offset required for the two modalities to be perceived as equal in duration. The slope parameter quantified discrimination sensitivity. Individual PSE estimates were subsequently used to calibrate the visual durations in the main bimodal experiment, ensuring that the nominal zero-conflict condition corresponded to perceptually matched auditory and visual durations.
+Without order effects ($g=1$ and $b=0$), both probabilities equal $\Phi\bigl(\log(s_t/s_s)/(\sqrt{2}\sigma)\bigr)$. The $\sigma$ of the fitted psychometric functions (see Data analysis) is then $\sqrt{2}$ times the sensory noise of a single interval, which is the $\sigma$ in the equations above.
 
 \subsection{Models of audiovisual duration estimation}
 
@@ -688,9 +563,9 @@ Our forced-fusion model assumes that participants estimate auditory log duration
 \qquad
 \sigma_c = \sqrt{\frac{1}{J_a+J_v}},
 \end{equation}
-where $m_a$ and $m_v$ denote noisy sensory measurements in log-duration space, and $J_a = 1/\sigma_a^2$, $J_v = 1/\sigma_v^2$ are the corresponding precisions (with $\sigma_a \in \{\sigma_{a,l}, \sigma_{a,h}\}$ depending on the condition).
+where $m_a$ and $m_v$ denote noisy sensory measurements in log-duration space, and $J_a = 1/\sigma_a^2$, $J_v = 1/\sigma_v^2$ are the corresponding precisions (with $\sigma_a \in \{\sigma_{a,l}, \sigma_{a,h}\}$ depending on the condition). In all models, the estimates use the same $\sigma_a$ and $\sigma_v$, and thus the same cue weights, in both intervals, although the measurements of the first interval are changed (Eq.~\ref{eq:order}).
 
-The implemented readout applies the same bounded uniform prior over log-duration, $[t_{\min},t_{\max}]$, used in the causal-inference model. The resulting posterior is a normal distribution with parameters $\mu_c$ and $\sigma_c$, truncated to these bounds. The forced-fusion estimate is its Bayes least-squares (BLS) estimate, i.e., its posterior mean:
+The model applies the bounded uniform prior over log-duration, $[t_{\min},t_{\max}]$, used in all models. The resulting posterior is a normal distribution with parameters $\mu_c$ and $\sigma_c$, truncated to these bounds. The forced-fusion estimate is its Bayes least-squares (BLS) estimate, i.e., its posterior mean:
 \begin{equation}
 \hat{s}_{\text{fusion}}
 =
@@ -702,16 +577,22 @@ The implemented readout applies the same bounded uniform prior over log-duration
 \quad
 \beta_c=\frac{t_{\max}-\mu_c}{\sigma_c},
 \end{equation}
-where $\phi$ and $\Phi$ are the standard normal density and cumulative distribution functions. Thus, the implemented estimate is a posterior mean rather than a maximum a posteriori (MAP) estimate. Away from the prior bounds, the truncation correction becomes negligible and the estimate approaches the usual reliability-weighted mean $\mu_c$.
+where $\phi$ and $\Phi$ are the standard normal density and cumulative distribution functions. Away from the prior bounds, the truncation correction becomes negligible and the estimate approaches the usual reliability-weighted mean $\mu_c$.
 
-Here the forced-fusion model serves as an important benchmark: it predicts that PSE shifts should follow a linear relationship with audiovisual conflict, with slope determined solely by cue reliability. This represents the limiting case where the observer \textit{always} assumes a common cause, regardless of sensory evidence. 
-In forced-fusion models, this estimate is used on every trial, leading to a linear relationship between audiovisual conflict and bias. In contrast, Bayesian causal-inference models combine this fused estimate with segregated estimates according to the posterior probability of a common cause, $p(C=1 \mid m_a,m_v)$. Because this posterior probability decreases with increasing conflict, the effective integration strength becomes conflict-dependent, producing nonlinear bias functions.
-Before truncation, the common-cause posterior variance is $\sigma_c^2=1/(J_a+J_v)$, which is smaller than either measurement variance. The bounded prior further restricts the posterior support.
+Here the forced-fusion model serves as an important benchmark: without order effects, it predicts PSE shifts that are determined solely by the audiovisual conflict and cue reliability:
+\begin{equation}
+\text{PSE} = s_a \left(\frac{s_v}{s_a}\right)^{w_v},
+\qquad
+w_v = \frac{J_v}{J_a+J_v},
+\label{eq:fusion_pse}
+\end{equation}
+where $s_a$ and $s_v$ are the auditory and visual durations of the standard. In log duration, the shift is proportional to the log ratio of the two durations. In milliseconds, it is not linear in the conflict: shortening the visual standard shifts the PSE more than lengthening it by the same amount. Forced fusion represents the limiting case where the observer \textit{always} assumes a common cause, regardless of sensory evidence. 
+In contrast, Bayesian causal-inference models combine this fused estimate with segregated estimates according to the posterior probability of a common cause, $p(C=1 \mid m_a,m_v)$. Because this posterior probability decreases with increasing conflict, the effective integration strength becomes conflict-dependent, and the bias function is not linear even in log duration.
 
 %%%%
 \subsubsection{Probabilistic cue switching}
 
-The probabilistic cue-switching model represents an alternative strategy. On each trial, the observer stochastically selects \textit{one} modality and bases the estimate entirely on that cue. For the selected modality, the implementation uses the BLS estimate under the same bounded uniform prior: the mean of the single-cue truncated-normal posterior. Thus, the selected cue is decoded using a posterior mean rather than its raw measurement or a MAP estimate. This contrasts with averaging-based strategies that combine information from both modalities. The probability of using the visual cue is a free parameter of the model.
+The probabilistic cue-switching model represents an alternative strategy. In each interval, the observer stochastically selects \textit{one} modality and bases the estimate entirely on that cue. For the selected modality, the model uses the BLS estimate under the same bounded uniform prior: the mean of the single-cue truncated-normal posterior. The probability of using the visual cue is a free parameter of the model, one for each auditory-noise level.
 
 % \paragraph{Comparison with averaging models:}
 % While the \textit{expected value} of the switching estimate equals that of optimal fusion:
@@ -727,7 +608,7 @@ The probabilistic cue-switching model represents an alternative strategy. On eac
 % This increased variance arises because switching discards information from one modality on each trial, whereas fusion combines information from both. Thus, switching is a suboptimal strategy from an information-theoretic perspective, but it may be computationally simpler to implement.
 
 \subsubsection{Comparison between switching and integration}
-The key behavioral distinction between switching and causal inference lies in the distribution of responses across repeated trials at a fixed conflict level. Switching generates different estimate distributions than the fusion and causal-inference models. Under switching, the decision on each trial is based on the posterior-mean estimate derived from either the auditory or the visual measurement. Across trials, this produces a mixture of decisions. From the modeler's perspective, this mixture results in psychometric functions that can resemble reliability-weighted integration when averaged across trials, even though no cue averaging occurs within a single trial. Averaging models imply a single fused internal estimate on each trial, centered near the reliability-weighted combination of the true stimulus durations. In contrast, switching models imply cue selection on each trial.
+The key behavioral distinction between switching and causal inference lies in the distribution of responses across repeated trials at a fixed conflict level. Switching generates different estimate distributions than the fusion and causal-inference models. Under switching, the estimate of each interval is the posterior mean derived from either the auditory or the visual measurement. Across trials, this produces a mixture of decisions. From the modeler's perspective, this mixture results in psychometric functions that can resemble reliability-weighted integration when averaged across trials, even though no cue averaging occurs within a single interval. Averaging models imply a single fused internal estimate in each interval, centered near the reliability-weighted combination of the true stimulus durations. In contrast, switching models imply cue selection in each interval. Averaging can therefore make judgments more precise than the better single cue, whereas selecting one cue cannot.
 
 %%%%
 \subsection{Bayesian causal-inference model}\label{causal_inf_equations}
@@ -746,7 +627,7 @@ and
 m_v \sim \mathcal{N}(y, \sigma_v^2).
 \end{equation}
 
-Let $s_{\min}$ and $s_{\max}$ denote the physical-duration bounds fixed from the range of test durations, and define the corresponding log-space bounds as $t_{\min}=\log s_{\min}$ and $t_{\max}=\log s_{\max}$. We assume that the participant uses a flat prior over the latent log-duration $y$ on $[t_{\min},t_{\max}]$. This prior is needed to normalize the integral below to compute the evidence for a common cause. The prior is
+We assume that the participant uses a flat prior over the latent log-duration $y$ on $[t_{\min},t_{\max}]$, the logarithms of the shortest and longest test durations. This prior is needed to normalize the integral below to compute the evidence for a common cause. The prior is
 \begin{equation}
 p(y) = \frac{1}{t_{\max} - t_{\min}},
 \qquad t_{\min}<y<t_{\max}.
@@ -756,37 +637,18 @@ To compute the evidence for a common cause, we marginalize over the unknown late
 \label{eq:likelihood_c1_integral}
 p(m_a, m_v | C=1) = \int_{t_{\min}}^{t_{\max}} p(m_a | y) p(m_v | y) p(y) \, dy.
 \end{equation}
-Let $\Delta_t = t_{\max} - t_{\min}$. Taking the prior out of the integral:
-\begin{equation}
-p(m_a, m_v | C=1)
-= \frac{1}{\Delta_t} \int_{t_{\min}}^{t_{\max}} p(m_a | y) p(m_v | y) \, dy.
-\end{equation}
-Writing the likelihoods as Gaussians:
-\begin{equation}
-p(m_a, m_v | C=1) = \frac{1}{t_{\max} - t_{\min}} \int_{t_{\min}}^{t_{\max}} \mathcal{N}(m_a; y, \sigma_a^2) \mathcal{N}(m_v; y, \sigma_v^2) \, dy.
-\end{equation}
-Because a Gaussian is symmetric in its arguments:
-\begin{equation}
-\mathcal{N}(m_a; y, \sigma_a^2) = \mathcal{N}(y; m_a, \sigma_a^2).
-\end{equation}
-It is identical to write the likelihood as:
+Because a Gaussian is symmetric in its arguments, the likelihood can be written as:
 \begin{equation}
 p(m_a, m_v | C=1) = \frac{1}{t_{\max} - t_{\min}} \int_{t_{\min}}^{t_{\max}} \mathcal{N}(y; m_a, \sigma_a^2) \mathcal{N}(y; m_v, \sigma_v^2) \, dy.
 \end{equation}
 
 \paragraph{Product of two Gaussians and the final likelihood}
 
-The integrand is the product of two Gaussians in the same variable $y$. By completing the square in $y$ (using the precisions $J_a$ and $J_v$ defined earlier), this product factors into a Gaussian in $y$ times a term that is constant with respect to $y$:
+The integrand is the product of two Gaussians in the same variable $y$. By completing the square in $y$, this product factors into a Gaussian in $y$, with the $\mu_c$ and $\sigma_c$ of Eq.~\ref{eq:forced_fusion}, times a term that is constant with respect to $y$:
 \begin{equation}
 \label{eq:product_gaussians_factorization}
 \mathcal{N}(y; m_a, \sigma_a^2)\, \mathcal{N}(y; m_v, \sigma_v^2) 
-= \mathcal{N}(m_a - m_v;\, 0,\, \sigma_a^2 + \sigma_v^2)\;\mathcal{N}(y;\, \mu_c,\, \sigma_c^2),
-\end{equation}
-where the precision-weighted mean and variance of the fused posterior are
-\begin{equation}
-\mu_c = \frac{J_a\, m_a + J_v\, m_v}{J_a + J_v}, 
-\qquad
-\sigma_c^2 = \frac{1}{J_a + J_v}.
+= \mathcal{N}(m_a - m_v;\, 0,\, \sigma_a^2 + \sigma_v^2)\;\mathcal{N}(y;\, \mu_c,\, \sigma_c^2).
 \end{equation}
 The first factor, $\mathcal{N}(m_a - m_v; 0, \sigma_a^2 + \sigma_v^2)$, is a constant with respect to $y$ that quantifies the compatibility of the two measurements.  Substituting this factorization into the integral and evaluating the Gaussian over the finite prior support gives:
 \begin{equation}
@@ -840,34 +702,12 @@ p(m_a, m_v \mid C\!=\!2)
 
 \paragraph{Posterior probability of common cause}
 
-The posterior probability of a common cause is obtained by combining the common-cause and separate-causes evidences with the prior probability of common cause:
-
-\begin{equation}
-p(C=1 | m_a, m_v) = \frac{p(m_a, m_v | C=1) p(C=1)}{p(m_a, m_v | C=1) p(C=1) + (1 - p(C=1)) p(m_a, m_v | C=2)},
-\end{equation}
-where $p(C = 1)$ is the prior probability of common cause.
+The posterior probability of a common cause follows from these two likelihoods and the prior probability $p_c$ (Eq.~\ref{eq:posterior_common_cause}).
 
 \paragraph{Estimate with causal inference}
-The bounded uniform prior above is used both to compute the marginal likelihoods and to decode duration under each causal structure. The duration readout is the Bayes least-squares estimate (posterior mean) under squared-error loss. Under a common cause, first define the precision-weighted Gaussian parameters
+The bounded uniform prior above is used both to compute the marginal likelihoods and to decode duration under each causal structure. The duration readout is the Bayes least-squares estimate (posterior mean) under squared-error loss. Under a common cause, the estimate $\hat S_{a,C=1}$ is the forced-fusion estimate, $\hat{s}_{\text{fusion}}$ (see above). Under separate causes, the task-relevant auditory posterior is a Gaussian centered on $m_a$, truncated to the same bounds, and its mean is
 \begin{equation}
-\mu_c = \frac{J_a m_a + J_v m_v}{J_a + J_v},
-\qquad
-\sigma_c^2 = \frac{1}{J_a + J_v}.
-\end{equation}
-After applying the bounded uniform prior, the posterior is this Gaussian truncated to $[t_{\min},t_{\max}]$. Its mean is
-\begin{equation}
-\hat{s}_{C=1}
-= \mu_c + \sigma_c
-\frac{\phi(\alpha_c)-\phi(\beta_c)}
-{\Phi(\beta_c)-\Phi(\alpha_c)},
-\qquad
-\alpha_c=\frac{t_{\min}-\mu_c}{\sigma_c},
-\quad
-\beta_c=\frac{t_{\max}-\mu_c}{\sigma_c},
-\end{equation}
-where $\phi$ and $\Phi$ are the standard normal density and cumulative distribution functions, respectively. Under separate causes, the task-relevant auditory posterior is a Gaussian centered on $m_a$, truncated to the same bounds, and its mean is
-\begin{equation}
-\hat{s}_{a,C=2}
+\hat S_{a,C=2}
 = m_a + \sigma_a
 \frac{\phi(\alpha_a)-\phi(\beta_a)}
 {\Phi(\beta_a)-\Phi(\alpha_a)},
@@ -876,13 +716,7 @@ where $\phi$ and $\Phi$ are the standard normal density and cumulative distribut
 \quad
 \beta_a=\frac{t_{\max}-m_a}{\sigma_a}.
 \end{equation}
-The final auditory-duration estimate is the posterior-probability-weighted average of these two BLS estimates:
-
-\begin{equation}
-\hat{s} = p(C=1 | m_a, m_v) \cdot \hat{s}_{C=1}
-+ (1 - p(C=1 | m_a, m_v)) \cdot \hat{s}_{a,C=2}.
-\end{equation}
-Here, $J_a = 1/\sigma_a^2$ and $J_v = 1/\sigma_v^2$ denote sensory precisions (with $\sigma_a \in \{\sigma_{a,l}, \sigma_{a,h}\}$ depending on condition). All measurements, bounds, and estimates in these expressions are in log-duration space. In the segregated case ($C=2$), only the auditory posterior contributes to the task response, consistent with the instruction to judge auditory duration.
+The final auditory-duration estimate is the posterior-probability-weighted average of these two BLS estimates (Eq.~\ref{eq:estimate_model_avg}). All measurements, bounds, and estimates in these expressions are in log-duration space. In the segregated case ($C=2$), only the auditory posterior contributes to the task response, consistent with the instruction to judge auditory duration.
 
 
 \subsection{Model fits to individual subjects' data}
@@ -917,6 +751,20 @@ Figure~\ref{fig:AppendixConflictPSE_free} shows point of subjective equality (PS
 
 To further illustrate how the causal-inference model interprets audiovisual conflict at the individual-participant level, we plot the log-likelihoods of the common-cause and separate-causes hypotheses and the resulting posterior probability of a common cause as a function of conflict magnitude under the fitted log-space causal-inference model (Figure~\ref{fig:posterior_individual}). Across participants, the likelihood of a common cause remained comparable to or higher than that of separate causes, so the posterior probability of a common cause stayed relatively high across the tested conflict range, particularly in the high-noise condition. All quantities were computed via Monte Carlo simulation using 2,000 samples per conflict level and participant-specific sensory-noise estimates ($\sigma_a$, $\sigma_v$) and common-cause prior ($p_c$) from the log-normal causal-inference model fit. Across participants,the posterior remains close to the prior for nearly all observers, indicating that the fitted parameters leave the causal-inference mechanism unable to distinguish common from separate causes at the conflict levels tested.
 
+
+\subsection{Sensory noise in the unimodal and bimodal tasks}\label{app:separate_noise}
+
+To let the sensory noise differ between the unimodal and bimodal tasks, we multiplied the noise in the bimodal task by fitted factors (between 0.3 and 5):
+\begin{equation}
+\sigma_a^{\mathrm{bimodal}} = k_a\,\sigma_a, \qquad
+\sigma_v^{\mathrm{bimodal}} = k_v\,\sigma_v,
+\label{eq:noise_factors}
+\end{equation}
+where $\sigma_a$ (either $\sigma_{a,l}$ or $\sigma_{a,h}$) and $\sigma_v$ are the sensory noise in the unimodal tasks. With a factor of 1, the noise is the same in both tasks. The idea is similar to fitting the sensory noise freely and separately for each task. The lapse rate and the order effects were still the same in all tasks.
+
+We fitted each model in two versions. In the first, both modalities had a common factor ($k_a=k_v$), so the cue weights still followed from the noise in the unimodal tasks. In the second, each modality had its own factor. The cue weights then no longer have to follow from the unimodal noise, and only the ratio between the two auditory-noise levels is still shared.
+
+\rcnc{Letting the noise differ lowered the summed AIC of every model, most for forced fusion and least for cue switching. Forced fusion still had the worst summed AIC in both versions. With a common factor, the summed $\Delta$AIC relative to forced fusion was $-115$ for causal inference and $-172$ for cue switching, compared with $-118$ and $-197$ in the main analysis. With one factor for each modality, causal inference and cue switching fit about equally well ($-71$ and $-72$), and forced fusion was the best model for two participants. The best model was the same as in the main analysis for seven of the nine participants with a common factor and for six with one factor for each modality.}
 
 \subsection{Unimodal-derived predictions of bimodal uncertainty}
 
@@ -996,44 +844,7 @@ Thus, parameter recovery supports the reliability of the main response-shaping c
 
 %%% ----------------------------%%% ----------------------------
 
-\subsection{Extended simulations across sensory-noise and conflict regimes}
-
-To assess when the candidate models should be expected to become distinguishable, and under which conditions the hypotheses about cue integration could be disentangled, we performed an extended model-recovery analysis across simulated sensory-noise and conflict sampling regimes. We simulated datasets from the three candidate models while varying both the sensory-noise range and the maximum audiovisual conflict. Three synthetic sensory-noise regimes were sampled uniformly: very low noise, $\sigma_a,\sigma_v \sim U[0.01,0.20]$; low noise, $\sigma_a,\sigma_v \sim U[0.20,0.40]$; and medium noise, $\sigma_a,\sigma_v \sim U[0.30,0.70]$. The rightmost column contains two empirically informed analyses that used different sampling procedures. For the experimentally tested maximum conflict ($0.25\,\mathrm{s}$), parameters were sampled from the fitted group-level distributions. For the wider maximum conflict ($0.45\,\mathrm{s}$), sensory-noise parameters were sampled uniformly over the empirical fitted ranges ($\sigma_a \in [0.12,0.66]$ and $\sigma_v \in [0.26,1.13]$).
-
-The grid recovery analysis should be read as a map of model identifiability across possible experimental regimes. Each panel shows how often the generating model was recovered after refitting simulated datasets with all three candidate models. Higher diagonal values indicate better model recovery, whereas off-diagonal values indicate systematic confusions between models. Sensory uncertainty increases from left to right across the first three uniformly sampled synthetic columns. The empirically informed rightmost column is not a continuation of this synthetic-noise axis, and its two panels should not be treated as identically sampled. Moving from the top row to the bottom row reduces the maximum conflict range from $0.45\,\mathrm{s}$ to $0.25\,\mathrm{s}$.
-
-This analysis shows that model discriminability depends strongly on both sensory noise and the tested range of audiovisual conflicts. Recovery was generally best when sensory noise was low and the conflict range was wide, and poorest when sensory noise was higher and the conflict range was narrow. Importantly, the lower-right empirical recovery panel shows that the experimentally observed regime was one in which forced fusion and causal inference were difficult to distinguish, whereas probabilistic cue switching remained relatively identifiable.
-
-When reading the cue-switching row across columns, it is important not to treat all four panels as a single monotonic noise sweep. Across the three synthetic regimes, recovery of the cue-switching model declined steadily as sensory noise increased (for the $0.25\,\mathrm{s}$ conflict range, from $86\%$ in the very-low-noise regime to $48\%$ and $28\%$ in the low- and medium-noise regimes), with its simulated datasets increasingly misclassified as forced fusion. The lower-right empirical recovery panel does not continue this downward trend: its high recovery ($84\%$) reflects parameters sampled from the fitted group-level distributions, under which cue switching produces a particularly distinctive behavioral signature. Its placement next to the uniformly sampled synthetic regimes should therefore not be interpreted as a non-monotonic dependence on sensory noise.
-
-
-Model recovery generally improved as sensory noise decreased and as the maximum conflict range increased from $0.25\,\mathrm{s}$ to $0.45\,\mathrm{s}$. This pattern suggests that larger audiovisual discrepancies and lower sensory uncertainty provide more diagnostic information for distinguishing between integration strategies. For the experimentally tested conflict range, where the maximum conflict was $0.25\,\mathrm{s}$, recovery remained more limited, especially for distinguishing forced fusion from causal inference. However, probabilistic cue switching remained comparatively identifiable in the empirical recovery analysis.
-
-One exception to the general trend occurred under the wider \(0.45\,\mathrm{s}\) conflict range, where recovery in the very-low-noise regime was slightly poorer than in the low-noise regime. This reduction was driven partly by an asymmetric confusion: \(24\%\) of datasets generated by the causal-inference model were classified as forced fusion. Inspection of the fitted parameters revealed a compensatory mechanism underlying this confusion (Figure~\ref{fig:visualNoiseInflation}). When forced fusion was fitted to the 50 causal-inference-generated datasets, its estimate of visual sensory noise exceeded the generating value in every dataset. Median \(\sigma_v\) increased from \(0.085\) in the generating model to \(1.085\) in the forced-fusion fit, corresponding to a median paired increase of \(1.008\) (bootstrap 95\% CI \([0.825,1.205]\); two-sided Wilcoxon signed-rank test, \(W=0\), \(p<.001\)). By treating the visual cue as substantially less reliable, forced fusion reduces its influence and can approximate the relatively flat, auditory-dominated responses produced by causal inference when precise sensory measurements favor separate causes. Thus, the reduced recovery does not indicate that the models make equivalent predictions under the same parameters; rather, forced fusion mimics causal-inference behavior through compensatory inflation of its visual-noise parameter.
-These simulations indicate that model identifiability is strongly constrained by sensory uncertainty and conflict magnitude. In particular, the empirical recovery analysis showed substantial confusion between forced fusion and causal inference, whereas probabilistic cue switching remained highly identifiable ($84\%$ correct recovery). Thus, within the experimentally tested conflict range and observed sensory-noise levels, competing integration models can generate highly similar behavioral predictions.
-
-%%% ----------------------------%%% ----------------------------
-
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=1\linewidth,height=1\textheight,keepaspectratio]{assets/figures/grid_three_model_confusion_matrices.pdf}
-    \caption{\textbf{Model recovery across sensory-noise and conflict regimes.} Confusion matrices for the three candidate models: forced fusion, causal inference, and probabilistic cue switching. Rows indicate the generating model, and columns indicate the recovered model selected by AIC. Cell values show row-normalized recovery percentages, with diagonal entries corresponding to correct recovery. Row~\textbf{A} (top) uses $\mathrm{conflict}_{\max}=0.45\,\mathrm{s}$, whereas row~\textbf{B} (bottom) uses $\mathrm{conflict}_{\max}=0.25\,\mathrm{s}$. The first three columns use uniformly sampled synthetic sensory-noise regimes: $\sigma_a,\sigma_v \sim U[0.01,0.20]$, $U[0.20,0.40]$, and $U[0.30,0.70]$. The rightmost column is empirically informed but uses different sampling procedures across rows. The lower-right panel, highlighted in red, uses parameters sampled from the fitted group-level distributions and reproduces the experimentally tested conflict range. The upper-right panel uses uniform sampling over the empirical fitted ranges ($\sigma_a \in [0.12,0.66]$, $\sigma_v \in [0.26,1.13]$) with the wider conflict range. Consequently, the rightmost column lies off the synthetic noise gradient and its two panels should not be interpreted as identically sampled. Recovery generally decreased with increasing sensory noise and narrower conflict ranges. In the lower-right empirical recovery panel, probabilistic cue switching showed strong recovery, whereas forced fusion and causal inference exhibited greater mutual confusability.}
-    \label{fig:gridModelRecovery}
-    \end{figure}
-
-
-One implication of this analysis is that larger audiovisual conflicts could, in principle, improve model discriminability by producing stronger differences in likelihood and AIC across models. However, substantially increasing the conflict range was not feasible for the present experiment. First, audiovisual conflicts were defined relative to each participant's subjective audiovisual bias, so that auditory and visual durations were adjusted to produce approximately matched perceived durations. For three participants we had a positive visual-duration bias, this calibration limited the range of negative conflicts that could be presented while keeping stimulus durations within the intended range. Second, extending the maximum conflict to approximately $0.45\,\mathrm{s}$ would have produced highly unusual audiovisual duration pairings. For example, at a $+0.45\,\mathrm{s}$ conflict, the visual stimulus would approach $0.95\,\mathrm{s}$, which may alter sensory uncertainty and produce behavior outside the regime targeted by the experiment. Thus, while larger conflicts may improve theoretical model recovery, they would also change the perceptual and experimental context being modeled. 
-
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.58\linewidth]{assets/figures/low_noise_visual_noise_inflation.pdf}
-    \caption{\textbf{Visual-noise inflation allows forced fusion to mimic causal inference in the very-low-noise regime.} Visual sensory noise used to generate datasets from the causal-inference model is compared with the value estimated when the same datasets were fitted by forced fusion. Results are shown for the wider maximum-conflict condition ($0.45\,\mathrm{s}$). Each connecting line represents one synthetic dataset ($N=50$). Large circles indicate medians, and error bars show paired-bootstrap 95\% confidence intervals for the medians. Forced fusion increased the fitted visual-noise parameter in every dataset, thereby reducing the effective contribution of the visual cue.}
-    \label{fig:visualNoiseInflation}
-\end{figure}
-
 \bibliographystyle{apalike}
-\bibliography{elife-sample}
+\bibliography{references}
 
 \end{document}
