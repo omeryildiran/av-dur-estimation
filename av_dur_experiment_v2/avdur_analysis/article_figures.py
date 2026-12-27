@@ -1,0 +1,232 @@
+"""Article figures for the main experiment and the models (manuscript_v2). Everything is read from saved results: the
+psychometric fits (results/psychometric/), the main model fits (results/model_fits_order_cue/) and the fits to simulated
+experiments (results/model_sim_pf_cue/); nothing is fitted or simulated here. Participants are labelled with
+their IDs in lower case.
+
+    python -m avdur_analysis.article_figures manuscript_v2/assets/figures [name ...]
+"""
+import json, sys
+from pathlib import Path
+import numpy as np, pandas as pd
+import matplotlib; matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
+from matplotlib.patches import Patch, Rectangle
+from . import data as D, raw_figures as R, style as St
+
+NOISES = ((D.NOISE_LOW, "Low auditory noise"), (D.NOISE_HIGH, "High auditory noise"))
+MODELS = ("fusion", "causal", "switching")
+CONFLICTS = (-450, -250, -167, -83, 0, 83, 167, 250, 450)
+CTICKS = (-450, 0, 450)
+pids = D.analysed_participants()
+label = {p: p.lower() for p in pids}
+
+
+def psychometric(analysis):
+    t = pd.concat([pd.read_csv(p) for p in (D.RESULTS / "psychometric").glob(f"*/*_{analysis}.csv")]).query("participant in @pids")
+    assert set(t.participant) == set(pids), analysis
+    return t.reset_index(drop=True)
+
+
+def model_fits():
+    return {(r["participant"], r["model"]): r for r in
+            (json.loads(p.read_text()) for p in (D.RESULTS / "model_fits_order_cue").glob("*/*.json")) if r["participant"] in pids}
+
+
+def simulated(analysis="main"):
+    """Median and 95% range of the psychometric fits to the 1000 simulated experiments (saved by order_models)."""
+    rows = []
+    for p in pids:
+        for m in MODELS:
+            z = np.load(D.RESULTS / "model_sim_pf_cue" / f"{p}_{m}_{analysis}.npz")
+            for i, c in enumerate(z["conditions"]):
+                _, tag, cms = str(c).split("_")
+                row = dict(participant=p, model=m, noise=D.NOISE_LOW if tag == "low" else D.NOISE_HIGH, conflict_ms=int(cms))
+                for k, v in (("shift_ms", 500 * (np.exp(z["mu"][:, i]) - 1)), ("sigma", z["sigma"][:, i])):
+                    row[k], (row[k + "_lo"], row[k + "_hi"]) = np.median(v), np.percentile(v, [2.5, 97.5])
+                rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def noise(t, n): return t[np.isclose(t.noise, n)]
+def wide(t, col): return t.pivot(index="participant", columns="conflict_ms", values=col).loc[pids, list(CONFLICTS)]
+
+
+def conflict_axis(ax, label=True):
+    ax.set_xlim(-510, 510); ax.set_xticks(CTICKS); ax.set_xticklabels([str(c).replace("-", "−") for c in CTICKS]); ax.axvline(0, **St.GUIDE)
+    if label: ax.set_xlabel("Audiovisual conflict (ms)")
+
+
+def points(ax, x, y, e, color, ms=7.5):
+    ax.errorbar(x, y, yerr=e, fmt="none", ecolor=color, elinewidth=1.6, capsize=4, capthick=1.6, zorder=4); ax.plot(x, y, "o", color=color, ms=ms, mec="white", mew=0.6, zorder=6)
+
+
+def letters(axes, x=-0.15, y=1.1):
+    for ax, l in zip(np.ravel(axes), "ABCDEFGH"): ax.text(x, y, l, transform=ax.transAxes, va="top", fontsize=plt.rcParams["axes.titlesize"] * 1.15)
+
+
+def conflict_psychometric():
+    """Pooled answers and the average fitted function per conflict, low and high auditory noise."""
+    t, trials = psychometric("main"), pd.concat([D.load(p, "main")[0] for p in pids])
+    edges = np.log(np.array([40, 75, 270, 340, 410, 470, 530, 600, 680, 780, 1000, 1500, 2300]) / 500); ms = np.geomspace(40, 2300, 300)
+    fig, axes = plt.subplots(1, 2, figsize=(5.9, 3.0), sharey=True, gridspec_kw=dict(wspace=0.12))
+    for ax, (n, title) in zip(axes, NOISES):
+        for k, c in enumerate(CONFLICTS):
+            col = St.conflict_color(n, k, len(CONFLICTS)); r = noise(t, n); ax.plot(ms, R._curve_ms(r[r.conflict_ms == c], ms), color=col, lw=1.6, zorder=3)
+            d = trials[np.isclose(trials.noise, n) & (trials.conflict_ms == c)]; g = d.assign(ms=500 * np.exp(d.x)).groupby(np.digitize(d.x, edges)).agg(ms=("ms", "mean"), p=("chose_test", "mean"), n=("x", "size")).query("n >= 10")
+            ax.scatter(g.ms, g.p, s=0.24 * g.n, color=col, edgecolors="white", linewidths=0.35, alpha=0.9, zorder=4)
+        St.duration_axis(ax); ax.set_xticks([50, 100, 200, 500, 2000]); ax.set_xticklabels(["50", "100", "200", "500", "2000"]); ax.axvline(500, **St.GUIDE); ax.axhline(0.5, **St.GUIDE); ax.set_ylim(-0.03, 1.03); ax.set_yticks([0, 0.5, 1]); ax.set_xlabel("Test duration (ms)"); ax.set_title(title)
+    axes[0].set_ylabel("p(“test longer”)"); letters(axes, x=-0.13)
+    k = fig.add_axes([0.2, -0.24, 0.7, 0.1]); k.set_xlim(-0.5, 8.5); k.set_ylim(0, 2); k.axis("off"); fs = plt.rcParams["font.size"] * 0.8           # colour key under the panels
+    for i, c in enumerate(CONFLICTS):
+        for y, n in ((1, D.NOISE_LOW), (0, D.NOISE_HIGH)): k.add_patch(Rectangle((i - 0.45, y + 0.1), 0.9, 0.8, color=St.conflict_color(n, i, len(CONFLICTS)), lw=0))
+        k.text(i, 2.15, f"{c:+d}".replace("-", "−") if c else "0", ha="center", va="bottom", fontsize=fs)
+    k.text(-0.7, 2.15, "Conflict (ms)", ha="right", va="bottom", fontsize=fs); k.text(-0.7, 1.5, "Low noise", ha="right", va="center", fontsize=fs); k.text(-0.7, 0.5, "High noise", ha="right", va="center", fontsize=fs)
+    return fig
+
+
+def conflict_pse():
+    """A, B: PSE shift against conflict, every participant (thin lines) and the group mean with SEM. C, D: influence of vision, the
+    change of the log PSE from no conflict as a share of the log difference between the visual duration and 500 ms."""
+    t = psychometric("main"); fig, axes = plt.subplots(2, 2, figsize=(5.9, 6.1), sharey="row", gridspec_kw=dict(wspace=0.14, hspace=0.48)); c0 = [c for c in CONFLICTS if c]; far = np.linspace(-450, -250, 41)
+    for (ax, bx), (n, title) in zip(axes.T, NOISES):
+        w = wide(noise(t, n), "shift_ms"); assert w.abs().to_numpy().max() < 400, w; col = St.NOISE_COLORS[n]
+        for p in pids: ax.plot(CONFLICTS, w.loc[p], color=col, lw=0.8, alpha=0.3, zorder=2)
+        points(ax, CONFLICTS, w.mean(), w.sem(), col, ms=5.5); ax.plot(CONFLICTS, w.mean(), color=col, lw=2, zorder=4)
+        ax.axhline(0, **St.GUIDE); conflict_axis(ax); ax.set_ylim(-400, 400); ax.set_yticks(range(-400, 401, 200)); ax.set_yticklabels([str(v).replace("-", "−") for v in range(-400, 401, 200)]); ax.set_title(title)
+        l = np.log(1 + w / 500); v = pd.DataFrame({c: (l[c] - l[0]) / np.log(1 + c / 500) for c in c0}); assert v.min().min() > -1 and v.max().max() < 2, v
+        if np.isclose(n, D.NOISE_HIGH): ax.plot(far, [(500 * np.exp(l[0] + v[-250] * np.log(1 + c / 500)) - 500).mean() for c in far], ls="--", color="0.25", lw=1.5, zorder=5)      # the influence at -250 ms, continued
+        for side in ([c for c in c0 if c < 0], [c for c in c0 if c > 0]):
+            for p in pids: bx.plot(side, v.loc[p, side], color=col, lw=0.8, alpha=0.3, zorder=2, clip_on=True)
+            bx.plot(side, v[side].mean(), color=col, lw=2, zorder=4)
+        points(bx, c0, v.mean(), v.sem(), col, ms=5.5); bx.axhline(0, **St.GUIDE); conflict_axis(bx); bx.set_ylim(-0.4, 1.2); bx.set_yticks([0, 0.5, 1])
+    axes[0, 0].set_ylabel("PSE shift (ms)"); axes[1, 0].set_ylabel("Influence of vision"); letters(axes, x=-0.13, y=1.17)
+    return fig
+
+
+def conflict_order():
+    """Main experiment, test-first and test-second trials fitted separately: PSE shift and sigma (median and quartiles over participants)."""
+    t = psychometric("main_order"); assert len(t) == 2 * 2 * len(CONFLICTS) * len(pids) and t[["shift_ms", "sigma"]].notna().all(axis=None)          # every fit is used
+    fig, axes = plt.subplots(2, 2, figsize=(5.9, 5.4), sharey="row", gridspec_kw=dict(wspace=0.14, hspace=0.42))
+    for j, (n, title) in enumerate(NOISES):
+        for order, mfc, ls, dx in (("test_first", St.NOISE_COLORS[n], "-", -7), ("test_second", "white", "--", 7)):
+            g = noise(t, n).query("order == @order").groupby("conflict_ms"); x = np.array(CONFLICTS) + dx; kw = dict(color=St.NOISE_COLORS[n], mfc=mfc, ls=ls, marker="o", ms=5, lw=1.6, elinewidth=1.1)
+            for ax, s in ((axes[0, j], g.shift_ms), (axes[1, j], g.sigma)): ax.errorbar(x, s.median(), yerr=[s.median() - s.quantile(.25), s.quantile(.75) - s.median()], capsize=3, **kw)
+        axes[0, j].axhline(0, **St.GUIDE); axes[0, j].set_title(title); St.fixed_y(axes[1, j], "sigma"); axes[1, j].set_ylim(0.05, 2.5)
+        for ax in axes[:, j]: conflict_axis(ax)
+    axes[0, 0].set_ylabel("PSE shift (ms)"); axes[1, 0].set_ylabel("σ"); letters(axes, x=-0.13)
+    axes[0, 0].legend(handles=[Line2D([], [], color="0.3", marker="o", ls=l, mfc=f, label=a) for a, l, f in (("Test first", "-", "0.3"), ("Test second", "--", "white"))], loc="upper left", frameon=False, handlelength=1.6, borderaxespad=0)
+    return fig
+
+
+def optimal_integration():
+    """Observed bimodal sigma without conflict against the optimal prediction from the unimodal sigmas (psychometric sigmas)."""
+    u, m = psychometric("unimodal").pivot(index="participant", columns="condition", values="sigma").loc[pids], psychometric("main").query("conflict_ms == 0")
+    fig, axes = plt.subplots(1, 2, figsize=(5.9, 3.1), gridspec_kw=dict(wspace=0.3))
+    for ax, (n, title), a in zip(axes, NOISES, ("A_low", "A_high")):
+        opt = u[a] * u.V / np.hypot(u[a], u.V); obs = noise(m, n).set_index("participant").sigma.loc[pids]; ax.plot([0.05, 2], [0.05, 2], **St.GUIDE)
+        ax.scatter(opt, obs, s=30, color=St.NOISE_COLORS[n], edgecolors="white", linewidths=0.7, zorder=3); ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlim(0.07, 1.5); ax.set_ylim(0.07, 1.5)
+        assert min(opt.min(), obs.min()) > 0.07 and max(opt.max(), obs.max()) < 1.5; ax.set_aspect("equal")
+        for s, x in (("set_xticks", ax.set_xticklabels), ("set_yticks", ax.set_yticklabels)): getattr(ax, s)([0.1, 0.2, 0.5, 1]); x(["0.1", "0.2", "0.5", "1"])
+        ax.minorticks_off(); ax.set_title(title); ax.set_xlabel("Predicted σ (optimal)")
+    axes[0].set_ylabel("Observed σ (bimodal)"); letters(axes, x=-0.15)
+    return fig
+
+
+def model_handles(data=True):
+    return [Line2D([], [], color="0.3", marker="o", ls="", label="Data")] * data + [Line2D([], [], color=s["color"], ls=s["ls"], lw=2.4, marker=s["marker"], mfc="white", ms=6, label=s["label"]) for s in St.MODEL_STYLE.values()]
+
+
+def models_pse_sigma():
+    """Group: PSE shift (mean, SEM) and sigma (median; small dots: participants), data and the three models."""
+    t, pr = psychometric("main"), simulated(); fig, axes = plt.subplots(2, 2, figsize=(9.4, 7.8), sharey="row", gridspec_kw=dict(wspace=0.12, hspace=0.36))
+    for i, (col, how) in enumerate((("shift_ms", "mean"), ("sigma", "median"))):
+        for ax, (n, title) in zip(axes[i], NOISES):
+            w = wide(noise(t, n), col); c = St.NOISE_COLORS[n]
+            for m in MODELS:
+                y = getattr(wide(noise(pr[pr.model == m], n), col), how)(); s = St.MODEL_STYLE[m]
+                ax.plot(CONFLICTS, y, color=s["color"], ls=s["ls"], marker=s["marker"], mfc="white", ms=5.5, lw=2.2, zorder=3)
+            if col == "shift_ms": points(ax, CONFLICTS, w.mean(), w.sem(), c); ax.axhline(0, **St.GUIDE); ax.set_ylim(-260, 160); ax.set_yticks(range(-200, 101, 100)); ax.set_yticklabels(["−200", "−100", "0", "100"])
+            else:
+                assert w.min().min() > 0.09 and w.max().max() < 3
+                for p in pids: ax.scatter(np.array(CONFLICTS) + 14, w.loc[p], s=9, color=c, alpha=0.35, linewidths=0, zorder=2)
+                ax.plot(CONFLICTS, w.median(), "o", color=c, ms=7.5, mec="white", mew=0.6, zorder=5); St.fixed_y(ax, "sigma"); ax.set_ylim(0.09, 3)
+            ax.set_title(title); conflict_axis(ax)
+    axes[0, 0].set_ylabel("PSE shift (ms)"); axes[1, 0].set_ylabel("σ of the psychometric function"); letters(axes, x=-0.11)
+    for ax in axes.flat: ax.set_xticks((-450, -250, 0, 250, 450)); ax.set_xticklabels(["−450", "−250", "0", "250", "450"])
+    axes[0, 1].legend(handles=model_handles(), loc="lower right", frameon=False)
+    return fig
+
+
+def model_comparison(n_boot=10000):
+    """A: delta AIC against forced fusion per participant (best model outlined). B: the sum with a 95% interval from
+    resampling participants."""
+    f = model_fits(); d = pd.DataFrame({m: [f[p, m]["aic"] - f[p, "fusion"]["aic"] for p in pids] for m in MODELS}, index=pids)
+    fig, (a, b) = plt.subplots(1, 2, figsize=(5.9, 3.7), gridspec_kw=dict(width_ratios=[1.6, 1], wspace=0.62))
+    lim = d.abs().to_numpy().max(); a.imshow(d, cmap="RdBu_r", vmin=-lim, vmax=lim, aspect="auto")
+    for (i, j), v in np.ndenumerate(d.to_numpy()):
+        a.text(j, i, "0" if j == 0 else f"{v:+.0f}".replace("-", "−"), ha="center", va="center", color="white" if abs(v) > 0.6 * lim else "black", fontsize=plt.rcParams["font.size"] * 0.85)
+        if j == d.iloc[i].to_numpy().argmin(): a.add_patch(Rectangle((j - 0.48, i - 0.46), 0.96, 0.92, fill=False, ec="black", lw=1.8))
+    a.set_xticks(range(3)); a.set_xticklabels(["Forced\nfusion", "Causal\ninference", "Cue\nswitching"]); a.set_yticks(range(len(pids))); a.set_yticklabels([label[p] for p in pids]); a.set_ylabel("Participant")
+    a.tick_params(length=0); [s.set_visible(False) for s in a.spines.values()];
+    idx = np.random.default_rng(0).integers(len(d), size=(n_boot, len(d)))
+    for i, m in enumerate(MODELS[1:]):
+        v = d[m].to_numpy(); lo, hi = np.percentile(v[idx].sum(1), [2.5, 97.5]); s = St.MODEL_STYLE[m]; print(m, round(v.sum(), 1), round(lo, 1), round(hi, 1))
+        b.errorbar(i, v.sum(), yerr=[[v.sum() - lo], [hi - v.sum()]], fmt=s["marker"], color=s["color"], ms=10, capsize=7, lw=2)
+    b.axhline(0, **St.GUIDE); b.set_xlim(-0.6, 1.6); b.set_ylim(-340, 20); b.set_yticks([-300, -200, -100, 0]); b.set_yticklabels(["−300", "−200", "−100", "0"]); b.set_xticks([0, 1]); b.set_xticklabels(["Causal\ninference", "Cue\nswitching"])
+    a.set_title("ΔAIC"); b.set_title("Summed ΔAIC"); a.text(-0.2, 1.12, "A", transform=a.transAxes, va="top", fontsize=plt.rcParams["axes.titlesize"] * 1.15); b.text(-0.62, 1.12, "B", transform=b.transAxes, va="top", fontsize=plt.rcParams["axes.titlesize"] * 1.15)
+    return fig
+
+
+def switching_probability():
+    """Fitted probability of relying on vision at low and high auditory noise, per participant, and the mean with SEM."""
+    f = model_fits(); v = np.array([[f[p, "switching"]["params"][f"p_switch_{k}"] for k in ("low", "high")] for p in pids]); fig, ax = plt.subplots(figsize=(4.1, 3.7))
+    for r in v: ax.plot([0, 1], r, "-o", color="0.62", lw=1.3, ms=5.5, mec="white", mew=0.6, zorder=2)
+    ax.errorbar([0, 1], v.mean(0), yerr=v.std(0, ddof=1) / np.sqrt(len(v)), fmt="D-", color="black", ms=8, lw=2.4, capsize=5, zorder=4)
+    ax.set_xlim(-0.3, 1.3); ax.set_xticks([0, 1]); ax.set_xticklabels(["Low", "High"]); ax.set_xlabel("Auditory noise"); ax.set_ylim(-0.02, 0.8); ax.set_ylabel("Probability of relying on vision")
+    return fig
+
+
+def posterior_common():
+    """Mean posterior probability of a common cause in the fitted causal-inference model, one line per participant."""
+    from . import order_models_cue as C
+    f = model_fits(); C.fit = lambda pid, model, **k: f[pid, model]                    # the saved fits, never a new one
+    po = pd.concat([C.posterior_by_conflict(p) for p in pids]); fig, axes = plt.subplots(1, 2, figsize=(5.9, 3.1), sharey=True, gridspec_kw=dict(wspace=0.14))
+    for ax, (n, title) in zip(axes, NOISES):
+        w = wide(noise(po, n), "posterior")
+        for p in pids:
+            low = f[p, "causal"]["params"]["p_c"] < 0.9; ax.plot(CONFLICTS, w.loc[p], color=St.MODEL_STYLE["causal"]["color"], ls="--" if low else "-", lw=1.5 if low else 1.2, marker="o", ms=3.5, mfc="white" if low else None, alpha=0.75)
+        ax.set_ylim(-0.03, 1.05); ax.set_title(title); conflict_axis(ax)
+    axes[0].set_ylabel("Posterior probability\nof a common cause"); letters(axes, x=-0.1)
+    pc = np.sort([f[p, "causal"]["params"]["p_c"] for p in pids]); hi, lo = pc[pc >= 0.9], pc[pc < 0.9]                         # labels from the fits
+    axes[1].legend(handles=[Line2D([], [], color=St.MODEL_STYLE["causal"]["color"], ls=l, marker="o", ms=4, mfc=m, label=a) for a, l, m in
+                            ((f"$p_c$ ≥ {hi.min():.2f}", "-", None), ("$p_c$ = " + ", ".join(f"{v:.2f}" for v in lo), "--", "white"))[:1 + bool(len(lo))]], loc="lower center", bbox_to_anchor=(0.6, 0.0), frameon=True, facecolor="white", edgecolor="none", framealpha=1, handlelength=1.6)
+    return fig
+
+
+def individual_fits():
+    """Every participant: PSE shift and sigma against conflict, data (bootstrap 95% CI) and models (median and 95% range of
+    the fits to 1000 simulated experiments)."""
+    t, pr = psychometric("main"), simulated(); fig, axes = plt.subplots(len(pids), 4, figsize=(9.6, 1.3 * len(pids) + 1), sharex=True, gridspec_kw=dict(wspace=0.36, hspace=0.18))
+    for r, p in enumerate(pids):
+        for c, (q, (n, title)) in enumerate((q, z) for q in ("shift_ms", "sigma") for z in NOISES):
+            ax = axes[r, c]; lo, hi = St.SIGMA_LIM if q == "sigma" else St.PSE_LIM; d = noise(t[t.participant == p], n).sort_values("conflict_ms")
+            for m in MODELS:
+                b = noise(pr[(pr.participant == p) & (pr.model == m)], n).sort_values("conflict_ms"); s = St.MODEL_STYLE[m]
+                ax.fill_between(b.conflict_ms, b[q + "_lo"], b[q + "_hi"], color=s["color"], alpha=St.BAND_ALPHA[m], lw=0, zorder=2); ax.plot(b.conflict_ms, b[q], color=s["color"], ls=s["ls"], lw=2, zorder=3)
+            k = d[q].between(lo, hi); ax.errorbar(d.conflict_ms[k], d[q][k], yerr=[(d[q] - d[q + "_lo"])[k], (d[q + "_hi"] - d[q])[k]], fmt="o", ms=3.8, color=St.NOISE_COLORS[n], capsize=1.6, lw=1, zorder=5)
+            St.clip_marks(ax, d.conflict_ms, d[q], lo, hi, St.NOISE_COLORS[n]); St.fixed_y(ax, q); conflict_axis(ax, r == len(pids) - 1); ax.tick_params(labelsize=plt.rcParams["font.size"] * 0.82)
+            if q == "shift_ms": ax.axhline(0, **St.GUIDE); ax.set_yticks([-400, 0, 400]); ax.set_yticklabels(["−400", "0", "400"])
+            if r == 0: ax.set_title(("PSE shift (ms)\n" if q == "shift_ms" else "σ\n") + title.lower().replace("low", "Low", 1).replace("high", "High", 1), fontsize=plt.rcParams["font.size"])
+        axes[r, 0].set_ylabel(label[p], rotation=0, labelpad=16, va="center")
+    fig.legend(handles=model_handles()[:1] + [Line2D([], [], color=s["color"], ls=s["ls"], lw=2.2, label=s["label"]) for s in St.MODEL_STYLE.values()] + [Patch(color="0.5", alpha=0.3, label="95% range")], loc="lower center", ncol=5, frameon=False, bbox_to_anchor=(0.5, 0.035))
+    return fig
+
+
+FIGURES = dict(conflict_psychometric=0.66, conflict_pse=0.66, conflict_order=0.66, optimal_integration=0.66, models_pse_sigma=0.76, model_comparison=0.62,
+               switching_probability=0.66, posterior_common=0.66, individual_fits=0.66)          # name: font scale
+
+if __name__ == "__main__":
+    out = Path(sys.argv[1])
+    for name in sys.argv[2:] or FIGURES:
+        plt.rcdefaults(); St.setup(scale=FIGURES[name]); globals()[name]().savefig(out / f"{name}.pdf", bbox_inches="tight"); plt.close("all"); print(name)
