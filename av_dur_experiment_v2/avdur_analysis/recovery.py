@@ -35,7 +35,7 @@ OUT = D.RESULTS / "recovery"
 FIG_DIR = D.RESULTS / "figures" / "recovery"
 SIGMA_SD_MIN = 0.25
 LOGIT_SD_MIN = 0.5
-LAPSE_RANGE = (0.0, 0.06)
+LAPSE_RANGE = (0.0, 0.1)
 N_STARTS = 3
 
 

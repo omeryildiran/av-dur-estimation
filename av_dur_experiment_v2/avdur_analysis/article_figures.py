@@ -1,6 +1,7 @@
 """Article figures for the main experiment and the models (manuscript_v2). Everything is read from saved results: the
-psychometric fits (results/psychometric/), the main model fits (results/model_fits_order_cue/) and the fits to simulated
-experiments (results/model_sim_pf_cue/); nothing is fitted or simulated here. Participants are labelled with
+psychometric fits (results/psychometric/), the main model fits (results/model_fits_order_cue/), the fits to simulated
+experiments (results/model_sim_pf_cue/) and the recovery runs (results/recovery_order_cue_bads_lapse10/); nothing is fitted or
+simulated here. Participants are labelled with
 their IDs in lower case.
 
     python -m avdur_analysis.article_figures manuscript_v2/assets/figures [name ...]
@@ -223,8 +224,47 @@ def individual_fits():
     return fig
 
 
+def recovery():
+    """The saved recovery runs (lapse rates 0-0.1): 50 datasets per generating model, each fitted with the three models."""
+    rows = [json.loads(line) for m in MODELS for line in open(D.RESULTS / "recovery_order_cue_bads_lapse10" / f"{m}.jsonl")]
+    assert all(r["optimizer"] == "bads" for r in rows) and pd.Series([r["generating"] for r in rows]).value_counts().eq(50).all()
+    return rows
+
+
+def model_recovery():
+    """Rows: generating model; columns: model with the lowest AIC; % of the 50 datasets."""
+    n = np.zeros((3, 3), int)
+    for r in recovery(): n[MODELS.index(r["generating"]), MODELS.index(min(MODELS, key=lambda m: r["fits"][m]["aic"]))] += 1
+    print(n.tolist(), np.trace(n)); fig, ax = plt.subplots(figsize=(3.9, 3.1)); ax.imshow(n, cmap="Greys", vmin=0, vmax=50 * 1.15, aspect="auto")
+    for (i, j), v in np.ndenumerate(n): ax.text(j, i, f"{100 * v / 50:.0f}%", ha="center", va="center", color="white" if v > 27 else "black")
+    names = ["Forced\nfusion", "Causal\ninference", "Cue\nswitching"]; ax.set_xticks(range(3)); ax.set_xticklabels(names); ax.set_yticks(range(3)); ax.set_yticklabels(names)
+    ax.set_xlabel("Best-fitting model"); ax.set_ylabel("Generating model"); ax.tick_params(length=0); [s.set_visible(False) for s in ax.spines.values()]
+    return fig
+
+
+def parameter_recovery():
+    """Generating against recovered value for every parameter, the three models in the same panel; r: correlation per model."""
+    from . import order_models_cue as C
+    lab = dict(lapse=r"$\lambda$", sigma_a_low=r"$\sigma_{a,l}$", sigma_a_high=r"$\sigma_{a,h}$", sigma_v=r"$\sigma_v$", g_a="$g_a$", b_a="$b_a$", g_v="$g_v$", b_v="$b_v$", p_c="$p_c$", p_switch_low="$p_{v,l}$", p_switch_high="$p_{v,h}$")
+    v = pd.DataFrame([dict(m=r["generating"], k=k, t=x, f=r["fits"][r["generating"]]["params"][k]) for r in recovery() for k, x in r["true"].items()]); assert set(v.k) == set(lab)
+    fig, axes = plt.subplots(4, 3, figsize=(4.7, 7.6), gridspec_kw=dict(wspace=0.55, hspace=0.9)); last = axes[3, 2]; last.axis("off")
+    for ax, (k, name) in zip(axes.flat, lab.items()):
+        q = v[v.k == k]; lo, hi = min(q.t.min(), q.f.min()), max(q.t.max(), q.f.max()); pad = 0.06 * (hi - lo); ax.plot([lo - pad, hi + pad], [lo - pad, hi + pad], **St.GUIDE); out = []
+        for m in MODELS:
+            z = q[q.m == m]
+            if len(z): s = St.MODEL_STYLE[m]; ax.scatter(z.t, z.f, s=9, marker=s["marker"], color=s["color"], alpha=0.6, linewidths=0, zorder=3); out.append(np.corrcoef(z.t, z.f)[0, 1])
+        print(k, np.round(out, 2)); ax.set_xlim(lo - pad, hi + pad); ax.set_ylim(lo - pad, hi + pad); ax.set_aspect("equal"); ax.set_title(name, pad=14)
+        tick = dict(lapse=(0, 0.05, 0.1), sigma_a_low=(0.1, 0.2, 0.3), sigma_a_high=(0.5, 1), sigma_v=(0.5, 1), g_a=(0, 0.5, 1), b_a=(-0.3, 0, 0.3), g_v=(0, 0.5, 1), b_v=(-1, 0), p_c=(0.2, 0.6, 1), p_switch_low=(0, 0.2, 0.4), p_switch_high=(0.2, 0.4, 0.6))[k]
+        for s in ("x", "y"): getattr(ax, f"set_{s}ticks")(tick); getattr(ax, f"set_{s}ticklabels")([f"{x:g}".replace("-", "−") for x in tick])
+        ax.text(0.5, 1.03, "$r$ = " + ", ".join(f"{x:.2f}".lstrip("0") for x in out), transform=ax.transAxes, ha="center", va="bottom", fontsize=plt.rcParams["font.size"] * 0.72)
+    last.legend(handles=[Line2D([], [], color=s["color"], marker=s["marker"], ls="", ms=5, label=s["label"]) for s in St.MODEL_STYLE.values()], loc="center", frameon=False, handletextpad=0.2, borderaxespad=0)
+    fig.supxlabel("Generating value", y=0.035, fontsize=plt.rcParams["font.size"]); fig.supylabel("Recovered value", x=0.0, fontsize=plt.rcParams["font.size"])
+    return fig
+
+
 FIGURES = dict(conflict_psychometric=0.66, conflict_pse=0.66, conflict_order=0.66, optimal_integration=0.66, models_pse_sigma=0.76, model_comparison=0.62,
-               switching_probability=0.66, posterior_common=0.66, individual_fits=0.66)          # name: font scale
+               switching_probability=0.66, posterior_common=0.66, individual_fits=0.66,
+               model_recovery=0.62, parameter_recovery=0.6)          # name: font scale
 
 if __name__ == "__main__":
     out = Path(sys.argv[1])
