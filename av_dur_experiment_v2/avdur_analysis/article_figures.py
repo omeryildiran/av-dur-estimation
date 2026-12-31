@@ -2,7 +2,7 @@
 psychometric fits (results/psychometric/), the main model fits (results/model_fits_order_cue/), the fits to simulated
 experiments (results/model_sim_pf_cue/) and the recovery runs (results/recovery_order_cue_bads_lapse10/); nothing is fitted or
 simulated here. Participants are labelled with
-their IDs in lower case.
+their IDs in lower case. conflict_scheme (the illustration of the task) uses the experiment's own timing and sound code instead.
 
     python -m avdur_analysis.article_figures manuscript_v2/assets/figures [name ...]
 """
@@ -12,7 +12,7 @@ import numpy as np, pandas as pd
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
-from matplotlib.patches import Patch, Rectangle
+from matplotlib.patches import Arc, Circle, Patch, Polygon, Rectangle
 from . import data as D, raw_figures as R, style as St
 
 NOISES = ((D.NOISE_LOW, "Low auditory noise"), (D.NOISE_HIGH, "High auditory noise"))
@@ -64,6 +64,50 @@ def points(ax, x, y, e, color, ms=7.5):
 
 def letters(axes, x=-0.15, y=1.1):
     for ax, l in zip(np.ravel(axes), "ABCDEFGH"): ax.text(x, y, l, transform=ax.transAxes, va="top", fontsize=plt.rcParams["axes.titlesize"] * 1.15)
+
+
+def conflict_scheme():
+    """The main task, to scale: the sound of a trial, the screen, and when the disk is filled for each of the nine conflicts.
+    Drawn in points at its printed size (one column of the article)."""
+    import experiment_settings as XS
+    from avdur.audio import AudioGenerator
+    from avdur.schedule import make_schedule
+    fr, isi, test = 120, 450, 350; t1 = 500 + isi; t2 = t1 + test; left, right = -418, t2 + 198                      # ms from the onset of the standard sound
+    W, H, k = 259.4, 191, 0.0929; x = lambda ms: 39 + k * (np.asarray(ms, float) - left); end = W - 20              # end: the response screen
+    head, sound, screens = H - 6, H - 34, H - 60; rows = {c: H - 88 - 10.2 * i - 2.4 * ((c >= 0) + (c > 0)) for i, c in enumerate(CONFLICTS)}; low = rows[450] - 6.8
+    green, band, black, grey = "#3aa76d", "#e3f3ea", St.VISUAL_COLOR, "0.4"; big, mid, small = 9, 8, 6.8
+    plt.rcParams.update({"pdf.fonttype": 42, "savefig.pad_inches": 0}); fig = plt.figure(figsize=(W / 72, H / 72)); ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, W); ax.set_ylim(0, H); ax.axis("off")
+    write = lambda px, py, s, size=mid, ha="center", **kw: ax.text(px, py, s, fontsize=size, ha=ha, va=kw.pop("va", "center"), **kw)
+    arrow = lambda a, b, y, style, size: ax.annotate("", (b, y), (a, y), arrowprops=dict(arrowstyle=style, lw=0.7, color=grey, shrinkA=0, shrinkB=0, mutation_scale=size))
+
+    class Gaps:                                                            # in place of the random generator: pre, ISI and post (s)
+        def __init__(self): self.s = [-left / 1000, isi / 1000, (right - t2) / 1000]
+        def uniform(self, lo, hi): v = self.s.pop(0); assert lo <= v <= hi; return v
+
+    def schedule(conflict): return make_schedule("main", 2, test / 1000, conflict, 0.0, Gaps(), fr)
+
+    def speaker(px, py, s=0.72):
+        ax.add_patch(Polygon([(px + a * s, py + b * s) for a, b in ((0, -1.9), (2.6, -1.9), (6, -5), (6, 5), (2.6, 1.9), (0, 1.9))], fc=black, ec=black, lw=0.4, joinstyle="round", zorder=8))
+        for r in (3.4, 6.2): ax.add_patch(Arc((px + 6.4 * s, py), 2 * r * s, 2 * r * s, theta1=-42, theta2=42, color=black, lw=0.8, zorder=8))
+
+    for a, b, name in ((0, 500, "Standard (500 ms)"), (t1, t2, "Test (varying)")):
+        ax.add_patch(Rectangle((x(a), low), k * (b - a), H - 18 - low, fc=band, ec="none", zorder=0)); write(x((a + b) / 2), head, name, big); arrow(x(a) - 1, x(b) + 1, head - 9, "<->", 5)
+    s = schedule(0.0); snd = AudioGenerator().trial_sound(s, D.NOISE_LOW, seed=7); t = np.arange(len(snd)) / XS.SAMPLE_RATE * 1000 - s.interval_frames(0)[0] * 1000 / fr      # a low-noise trial, 6-ms steps
+    e = np.arange(left, right, 6.0); lo, hi = (np.array([f(snd[(t >= v) & (t < v + 6)]) for v in e]) for f in (np.min, np.max)); g = 13 / max(-lo.min(), hi.max()); ax.fill_between(x(e + 3), sound + g * lo, sound + g * hi, color=green, lw=0.2, zorder=3)
+    for px, disk in ((x(-322), "none"), (x(250), black), (x(838), "none"), (x((t1 + t2) / 2), black), (x(t2 + 102), "none"), (end, None)):            # what the participant sees at these times, whatever the conflict
+        ax.add_patch(Rectangle((px - 8.5, screens - 8.5), 17, 17, fc="#808080", ec="none", zorder=5))
+        if disk: ax.add_patch(Circle((px, screens), 4.3, fc=disk, ec=black, lw=0.8, zorder=6))
+    speaker(end - 4.8, screens); write(end, screens - 12, "Which\nsound was\nlonger?", va="top", linespacing=1.15)
+    exact = {round(1000 * c): c for c in XS.TASKS["main"]["blocks"]["part1"]}; assert sorted(exact) == sorted(CONFLICTS)
+    for c in CONFLICTS:
+        y, s = rows[c], schedule(exact[c]); ax.plot(x([left, right]), [y, y], color="0.72", lw=0.6, zorder=1, solid_capstyle="butt")
+        for i, t0 in enumerate((0, t1)):                                   # the disk, timed from the onset of its own sound
+            on, off = ((v - s.interval_frames(i)[0]) * 1000 / fr for v in s.visual[i]); ax.add_patch(Rectangle((x(t0 + on), y - 3.6), k * (off - on), 7.2, fc=black, ec="none", zorder=4))
+            if i == 0 and c in CTICKS: write(x(250), y + 7.4 if c < 0 else y - 0.2, f"{off - on:.0f} ms", small, color=black if c < 0 else "white", zorder=5)      # above the short bar, inside the others
+        write(x(left) - 4, y, (f"{c:+d}" if c else "0").replace("-", "−") + " ms", ha="right")
+    write(x(left) - 4, rows[-450] + 11, "Conflict", ha="right"); write(12, sound, "Sound", ha="left"); write(12, screens, "Disk", ha="left"); speaker(0.5, sound, 0.68); ax.add_patch(Circle((4.6, screens), 3.7, fc=black, ec=black, lw=0.8))
+    arrow(x(left), x(right) + 1, low - 5.5, "-|>", 6); write(x(right) + 4, low - 5.5, "Time", small, "left", color=grey)
+    return fig
 
 
 def conflict_psychometric():
@@ -262,7 +306,7 @@ def parameter_recovery():
     return fig
 
 
-FIGURES = dict(conflict_psychometric=0.66, conflict_pse=0.66, conflict_order=0.66, optimal_integration=0.66, models_pse_sigma=0.76, model_comparison=0.62,
+FIGURES = dict(conflict_scheme=0.66, conflict_psychometric=0.66, conflict_pse=0.66, conflict_order=0.66, optimal_integration=0.66, models_pse_sigma=0.76, model_comparison=0.62,
                switching_probability=0.66, posterior_common=0.66, individual_fits=0.66,
                model_recovery=0.62, parameter_recovery=0.6)          # name: font scale
 
