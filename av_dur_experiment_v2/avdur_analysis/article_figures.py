@@ -2,7 +2,8 @@
 psychometric fits (results/psychometric/), the main model fits (results/model_fits_order_cue/), the fits to simulated
 experiments (results/model_sim_pf_cue/) and the recovery runs (results/recovery_order_cue_bads_lapse10/); nothing is fitted or
 simulated here. Participants are labelled with
-their IDs in lower case. conflict_scheme (the illustration of the task) uses the experiment's own timing and sound code instead.
+their IDs in lower case. unimodal_scheme and conflict_scheme (the illustrations of the
+tasks) use the experiment's own timing and sound code instead.
 
     python -m avdur_analysis.article_figures manuscript_v2/assets/figures [name ...]
 """
@@ -66,48 +67,89 @@ def letters(axes, x=-0.15, y=1.1):
     for ax, l in zip(np.ravel(axes), "ABCDEFGH"): ax.text(x, y, l, transform=ax.transAxes, va="top", fontsize=plt.rcParams["axes.titlesize"] * 1.15)
 
 
-def conflict_scheme():
-    """The main task, to scale: the sound of a trial, the screen, and when the disk is filled for each of the nine conflicts.
-    Drawn in points at its printed size (one column of the article)."""
+class Trial:
+    """What the two illustrations of the tasks share (Figures 1 and 2). They are drawn in points at their printed size (one column of
+    the article) and on the same time axis: a 500-ms standard, 450 ms, and a 350-ms test, with the gaps and sounds of the experiment."""
+    W, k, left, test = 259.4, 0.0929, -418, 350; t1 = 950; t2 = t1 + test; right, end = t2 + 198, W - 20              # ms from the onset of the standard; points per ms; end: place of the question
+    green, band, black, grey = "#3aa76d", "#e3f3ea", St.VISUAL_COLOR, "0.4"; big, mid, small = 9, 8, 6.8
+
+    def __init__(self, H):
+        plt.rcParams.update({"pdf.fonttype": 42, "savefig.pad_inches": 0}); self.fig = plt.figure(figsize=(self.W / 72, H / 72)); self.H = H
+        self.ax = self.fig.add_axes([0, 0, 1, 1]); self.ax.set_xlim(0, self.W); self.ax.set_ylim(0, H); self.ax.axis("off")
+
+    def x(self, ms): return 39 + self.k * (np.asarray(ms, float) - self.left)
+    def write(self, px, py, s, size=mid, ha="center", **kw): self.ax.text(px, py, s, fontsize=size, ha=ha, va=kw.pop("va", "center"), **kw)
+    def arrow(self, a, b, y, style, size): self.ax.annotate("", (b, y), (a, y), arrowprops=dict(arrowstyle=style, lw=0.7, color=self.grey, shrinkA=0, shrinkB=0, mutation_scale=size))
+    def uniform(self, lo, hi): v = self.gaps.pop(0); assert lo <= v <= hi; return v          # in place of the random generator: pre, ISI and post (s)
+
+    def schedule(self, task, conflict=0.0):
+        from avdur.schedule import make_schedule
+        self.gaps = [-self.left / 1000, (self.t1 - 500) / 1000, (self.right - self.t2) / 1000]; return make_schedule(task, 2, self.test / 1000, conflict, 0.0, self, 120)
+
+    def bands(self, top, low, color=band):
+        for a, b in ((0, 500), (self.t1, self.t2)): self.ax.add_patch(Rectangle((self.x(a), low), self.k * (b - a), top - low, fc=color, ec="none", zorder=0))
+
+    def header(self):
+        for a, b, name in ((0, 500, "Standard (500 ms)"), (self.t1, self.t2, "Test (varying)")): self.write(self.x((a + b) / 2), self.H - 6, name, self.big); self.arrow(self.x(a) - 1, self.x(b) + 1, self.H - 15, "<->", 5)
+
+    def sound(self, wave, y, scale, color, **kw):
+        """A sound that starts at the first frame of the trial: its lowest and highest value in steps of 6 ms."""
+        import experiment_settings as XS
+        t = np.arange(len(wave)) / XS.SAMPLE_RATE * 1000 + self.left0; e = np.arange(self.left, self.right, 6.0); lo, hi = (np.array([f(wave[(t >= v) & (t < v + 6)]) for v in e]) for f in (np.min, np.max))
+        g = scale or 13 / max(-lo.min(), hi.max()); self.ax.fill_between(self.x(e + 3), y + g * lo, y + g * hi, color=color, **{**dict(lw=0.2, zorder=3), **kw})
+
+    def screens(self, y, places):
+        for px, disk in places:
+            self.ax.add_patch(Rectangle((px - 8.5, y - 8.5), 17, 17, fc="#808080", ec="none", zorder=5))
+            if disk: self.ax.add_patch(Circle((px, y), 4.3, fc=disk, ec=self.black, lw=0.8, zorder=6))
+
+    def disk_row(self, s, y):
+        """When the disk is filled, timed from the onset of its own interval; returns (on, off) of the standard."""
+        self.ax.plot(self.x([self.left, self.right]), [y, y], color="0.72", lw=0.6, zorder=1, solid_capstyle="butt"); out = []
+        for i, t0 in enumerate((0, self.t1)):
+            on, off = ((v - s.interval_frames(i)[0]) * 1000 / 120 for v in s.visual[i]); out.append((on, off)); self.ax.add_patch(Rectangle((self.x(t0 + on), y - 3.6), self.k * (off - on), 7.2, fc=self.black, ec="none", zorder=4))
+        return out[0]
+
+    def speaker(self, px, py, s=0.72):
+        self.ax.add_patch(Polygon([(px + a * s, py + b * s) for a, b in ((0, -1.9), (2.6, -1.9), (6, -5), (6, 5), (2.6, 1.9), (0, 1.9))], fc=self.black, ec=self.black, lw=0.4, joinstyle="round", zorder=8))
+        for r in (3.4, 6.2): self.ax.add_patch(Arc((px + 6.4 * s, py), 2 * r * s, 2 * r * s, theta1=-42, theta2=42, color=self.black, lw=0.8, zorder=8))
+
+    def time(self, y): self.arrow(self.x(self.left), self.x(self.right) + 1, y, "-|>", 6); self.write(self.x(self.right) + 4, y, "Time", self.small, "left", color=self.grey)
+    seen = property(lambda self: ((self.x(-322), "none"), (self.x(250), self.black), (self.x(838), "none"), (self.x((self.t1 + self.t2) / 2), self.black), (self.x(self.t2 + 102), "none")))          # the disk at these times, whatever the conflict
+
+
+def unimodal_scheme():
+    """The two single-cue tasks, to scale. A: signal and background noise of one trial at the two noise levels, with the amplitudes that were
+    played. B: the screen during a visual trial and when the disk is filled."""
     import experiment_settings as XS
     from avdur.audio import AudioGenerator
-    from avdur.schedule import make_schedule
-    fr, isi, test = 120, 450, 350; t1 = 500 + isi; t2 = t1 + test; left, right = -418, t2 + 198                      # ms from the onset of the standard sound
-    W, H, k = 259.4, 191, 0.0929; x = lambda ms: 39 + k * (np.asarray(ms, float) - left); end = W - 20              # end: the response screen
-    head, sound, screens = H - 6, H - 34, H - 60; rows = {c: H - 88 - 10.2 * i - 2.4 * ((c >= 0) + (c > 0)) for i, c in enumerate(CONFLICTS)}; low = rows[450] - 6.8
-    green, band, black, grey = "#3aa76d", "#e3f3ea", St.VISUAL_COLOR, "0.4"; big, mid, small = 9, 8, 6.8
-    plt.rcParams.update({"pdf.fonttype": 42, "savefig.pad_inches": 0}); fig = plt.figure(figsize=(W / 72, H / 72)); ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, W); ax.set_ylim(0, H); ax.axis("off")
-    write = lambda px, py, s, size=mid, ha="center", **kw: ax.text(px, py, s, fontsize=size, ha=ha, va=kw.pop("va", "center"), **kw)
-    arrow = lambda a, b, y, style, size: ax.annotate("", (b, y), (a, y), arrowprops=dict(arrowstyle=style, lw=0.7, color=grey, shrinkA=0, shrinkB=0, mutation_scale=size))
+    f = Trial(162); ax, H, low = f.ax, f.H, 11; s = f.schedule("unimodal_auditory"); f.left0 = -s.interval_frames(0)[0] * 1000 / 120
+    f.header(); f.bands(H - 18, H - 91); gen = AudioGenerator(); raw = AudioGenerator(output_gain=1.0, clip_protect=False); signal = raw.trial_sound(s, 0.0, 7); scale = None
+    for y, n, name in ((H - 36, XS.NOISE_LOW, "Low\nnoise"), (H - 73, XS.NOISE_HIGH, "High\nnoise")):
+        g = gen.gain_for(n); noise = raw.trial_sound(s, n, 7) - signal; scale = scale or 16 / (g * np.abs(signal).max())          # same seed: the difference is the background
+        f.sound(signal, y, scale * g, f.green); f.sound(noise, y, scale * g, f.black, zorder=4, alpha=0.85, lw=0); f.write(f.x(f.left) - 4, y, name, ha="right", linespacing=1.1)
+    for y, c, name in ((H - 23, f.green, "Signal"), (H - 33, f.black, "Noise")): ax.add_patch(Rectangle((f.end - 17, y - 2.6), 5.2, 5.2, fc=c, ec="none")); f.write(f.end - 9, y, name, ha="left")
+    f.write(f.end, H - 56, "Which\nsound was\nlonger?", linespacing=1.15)
+    y = H - 116; f.bands(y + 13, low + 6, "0.93"); f.screens(y, f.seen); f.disk_row(f.schedule("unimodal_visual"), low + 13); f.write(f.x(f.left) - 4, y, "Screen", ha="right"); f.write(f.x(f.left) - 4, low + 13, "Disk\nfilled", ha="right", linespacing=1.1)
+    f.write(f.end, y - 4, "Which\ninterval was\nlonger?", 7.5, linespacing=1.15); f.time(low - 5)
+    for py, name, task in ((H - 6, "A", "Auditory"), (H - 99, "B", "Visual")): f.write(0, py, name, 11, "left"); f.write(11, py, task, f.big, "left")
+    return f.fig
 
-    class Gaps:                                                            # in place of the random generator: pre, ISI and post (s)
-        def __init__(self): self.s = [-left / 1000, isi / 1000, (right - t2) / 1000]
-        def uniform(self, lo, hi): v = self.s.pop(0); assert lo <= v <= hi; return v
 
-    def schedule(conflict): return make_schedule("main", 2, test / 1000, conflict, 0.0, Gaps(), fr)
-
-    def speaker(px, py, s=0.72):
-        ax.add_patch(Polygon([(px + a * s, py + b * s) for a, b in ((0, -1.9), (2.6, -1.9), (6, -5), (6, 5), (2.6, 1.9), (0, 1.9))], fc=black, ec=black, lw=0.4, joinstyle="round", zorder=8))
-        for r in (3.4, 6.2): ax.add_patch(Arc((px + 6.4 * s, py), 2 * r * s, 2 * r * s, theta1=-42, theta2=42, color=black, lw=0.8, zorder=8))
-
-    for a, b, name in ((0, 500, "Standard (500 ms)"), (t1, t2, "Test (varying)")):
-        ax.add_patch(Rectangle((x(a), low), k * (b - a), H - 18 - low, fc=band, ec="none", zorder=0)); write(x((a + b) / 2), head, name, big); arrow(x(a) - 1, x(b) + 1, head - 9, "<->", 5)
-    s = schedule(0.0); snd = AudioGenerator().trial_sound(s, D.NOISE_LOW, seed=7); t = np.arange(len(snd)) / XS.SAMPLE_RATE * 1000 - s.interval_frames(0)[0] * 1000 / fr      # a low-noise trial, 6-ms steps
-    e = np.arange(left, right, 6.0); lo, hi = (np.array([f(snd[(t >= v) & (t < v + 6)]) for v in e]) for f in (np.min, np.max)); g = 13 / max(-lo.min(), hi.max()); ax.fill_between(x(e + 3), sound + g * lo, sound + g * hi, color=green, lw=0.2, zorder=3)
-    for px, disk in ((x(-322), "none"), (x(250), black), (x(838), "none"), (x((t1 + t2) / 2), black), (x(t2 + 102), "none"), (end, None)):            # what the participant sees at these times, whatever the conflict
-        ax.add_patch(Rectangle((px - 8.5, screens - 8.5), 17, 17, fc="#808080", ec="none", zorder=5))
-        if disk: ax.add_patch(Circle((px, screens), 4.3, fc=disk, ec=black, lw=0.8, zorder=6))
-    speaker(end - 4.8, screens); write(end, screens - 12, "Which\nsound was\nlonger?", va="top", linespacing=1.15)
+def conflict_scheme():
+    """The main task, to scale: the sound of a trial, the screen, and when the disk is filled for each of the nine conflicts."""
+    import experiment_settings as XS
+    from avdur.audio import AudioGenerator
+    f = Trial(191); ax, x, H = f.ax, f.x, f.H; sound, screens = H - 34, H - 60; rows = {c: H - 88 - 10.2 * i - 2.4 * ((c >= 0) + (c > 0)) for i, c in enumerate(CONFLICTS)}; low = rows[450] - 6.8
+    f.bands(H - 18, low); f.header(); s = f.schedule("main"); f.left0 = -s.interval_frames(0)[0] * 1000 / 120; f.sound(AudioGenerator().trial_sound(s, D.NOISE_LOW, seed=7), sound, None, f.green)      # a low-noise trial
+    f.screens(screens, f.seen + ((f.end, None),)); f.speaker(f.end - 4.8, screens); f.write(f.end, screens - 12, "Which\nsound was\nlonger?", va="top", linespacing=1.15)
     exact = {round(1000 * c): c for c in XS.TASKS["main"]["blocks"]["part1"]}; assert sorted(exact) == sorted(CONFLICTS)
     for c in CONFLICTS:
-        y, s = rows[c], schedule(exact[c]); ax.plot(x([left, right]), [y, y], color="0.72", lw=0.6, zorder=1, solid_capstyle="butt")
-        for i, t0 in enumerate((0, t1)):                                   # the disk, timed from the onset of its own sound
-            on, off = ((v - s.interval_frames(i)[0]) * 1000 / fr for v in s.visual[i]); ax.add_patch(Rectangle((x(t0 + on), y - 3.6), k * (off - on), 7.2, fc=black, ec="none", zorder=4))
-            if i == 0 and c in CTICKS: write(x(250), y + 7.4 if c < 0 else y - 0.2, f"{off - on:.0f} ms", small, color=black if c < 0 else "white", zorder=5)      # above the short bar, inside the others
-        write(x(left) - 4, y, (f"{c:+d}" if c else "0").replace("-", "−") + " ms", ha="right")
-    write(x(left) - 4, rows[-450] + 11, "Conflict", ha="right"); write(12, sound, "Sound", ha="left"); write(12, screens, "Disk", ha="left"); speaker(0.5, sound, 0.68); ax.add_patch(Circle((4.6, screens), 3.7, fc=black, ec=black, lw=0.8))
-    arrow(x(left), x(right) + 1, low - 5.5, "-|>", 6); write(x(right) + 4, low - 5.5, "Time", small, "left", color=grey)
-    return fig
+        y = rows[c]; on, off = f.disk_row(f.schedule("main", exact[c]), y); f.write(x(f.left) - 4, y, (f"{c:+d}" if c else "0").replace("-", "−") + " ms", ha="right")
+        if c in CTICKS: f.write(x(250), y + 7.4 if c < 0 else y - 0.2, f"{off - on:.0f} ms", f.small, color=f.black if c < 0 else "white", zorder=5)      # above the short bar, inside the others
+    f.write(x(f.left) - 4, rows[-450] + 11, "Conflict", ha="right"); f.write(12, sound, "Sound", ha="left"); f.write(12, screens, "Disk", ha="left"); f.speaker(0.5, sound, 0.68); ax.add_patch(Circle((4.6, screens), 3.7, fc=f.black, ec=f.black, lw=0.8))
+    f.time(low - 5.5)
+    return f.fig
 
 
 def conflict_psychometric():
@@ -306,7 +348,7 @@ def parameter_recovery():
     return fig
 
 
-FIGURES = dict(conflict_scheme=0.66, conflict_psychometric=0.66, conflict_pse=0.66, conflict_order=0.66, optimal_integration=0.66, models_pse_sigma=0.76, model_comparison=0.62,
+FIGURES = dict(unimodal_scheme=0.66, conflict_scheme=0.66, conflict_psychometric=0.66, conflict_pse=0.66, conflict_order=0.66, optimal_integration=0.66, models_pse_sigma=0.76, model_comparison=0.62,
                switching_probability=0.66, posterior_common=0.66, individual_fits=0.66,
                model_recovery=0.62, parameter_recovery=0.6)          # name: font scale
 
